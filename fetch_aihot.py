@@ -26,6 +26,10 @@ def fetch(hours: int = 48, limit: int = 60, mode: str = "selected") -> list[dict
     if proc.returncode != 0:
         raise RuntimeError(f"curl failed rc={proc.returncode}")
     payload = json.loads(proc.stdout)
+    # 2026-11-28 起 API 强制压缩传输：不加 --compressed 一律 406 且返回体无 items，
+    # 会被当成「今天没新闻」而静默发出 0 条 —— 失败必须报错。
+    if "items" not in payload:
+        raise RuntimeError(f"AIHOT API 未返回 items（可能被拒或接口改版）: {str(payload)[:200]}")
     # 2026-11-28 起 API 强制压缩传输：不加 --compressed 一律 406，且**返回体里没有 items**，
     # 会被当成「今天没新闻」而静默发出 0 条 —— 必须显式校验，失败要报错。
     if "items" not in payload:
