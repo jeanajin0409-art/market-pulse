@@ -21,11 +21,15 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 
 def fetch(hours: int = 48, limit: int = 60, mode: str = "selected") -> list[dict]:
     url = f"{API}?mode={mode}&limit={limit}&window=7d"
-    proc = subprocess.run(["curl", "-sL", "-H", f"User-Agent: {UA}", url],
+    proc = subprocess.run(["curl", "-sL", "--compressed", "-H", f"User-Agent: {UA}", url],
                           capture_output=True, text=True, timeout=60)
     if proc.returncode != 0:
         raise RuntimeError(f"curl failed rc={proc.returncode}")
     payload = json.loads(proc.stdout)
+    # 2026-11-28 起 API 强制压缩传输：不加 --compressed 一律 406，且**返回体里没有 items**，
+    # 会被当成「今天没新闻」而静默发出 0 条 —— 必须显式校验，失败要报错。
+    if "items" not in payload:
+        raise RuntimeError(f"AIHOT API 未返回 items（可能被拒或接口改版）: {str(payload)[:200]}")
     if payload.get("status") == 404:
         raise RuntimeError(f"AIHOT API 404: {payload.get('detail')}")
     items = payload.get("items", [])
