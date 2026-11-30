@@ -463,38 +463,56 @@ def t16_partial_fetch_is_not_success(f):
 
 
 def t14_aihot_parser_fail_closed(f):
-    """fetch_aihot 解析器必须 fail-closed：marker-only / 截断 / 坏时间 / 缺字段 / JSON 错误体 全部报错"""
+    """fetch_aihot 解析器必须 fail-closed。
+
+    每个坏 fixture 都要带**合法的 count header**并断言**具体错误信息** ——
+    否则 fixture 会提前挂在「没声明条数」上，时间/schema 校验根本没被测到（假阳性）。
+    """
     import fetch_aihot as fa
     from datetime import datetime
     now = datetime(2026, 11, 30, 9, 0, tzinfo=fa.BJ)
     S, E = fa.START_MARK, fa.END_MARK
-    entry = ('1. [标题](https://aihot.news/items/x)\n'
-             '   来源 · 发布于 {ts} · 观点\n'
-             '   摘要：正文摘要\n'
-             '   原文：https://e.com/a\n')
-    header = '# AIHOT 全部公开动态 · 最近 7 天\n\n1 条，从新到旧，时间为北京时间。\n\n'
-    bad_cases = {
-        '声明条数与实际不符': '# AIHOT 全部公开动态 · 最近 7 天\n\n2 条，从新到旧，时间为北京时间。\n\n'
-                           + S + '\n' + entry.format(ts='11-30 00:30') + E,
-        '缺 摘要 字段': S + '\n1. [标题](https://aihot.news/items/x)\n'
-                     '   来源 · 发布于 11-30 00:30 · 观点\n   原文：https://e.com/a\n' + E,
-        'HTTP 错误页（--fail-with-body 下的 body）': '<html><body>410 skill retired</body></html>',
-        'marker-only': S + '\n',
-        '截断（缺结束标记）': S + '\n' + entry.format(ts='11-30 00:30'),
-        '坏时间': S + '\n' + entry.format(ts='13-45 99:99') + E,
-        '缺 原文 字段': S + '\n1. [标题](https://aihot.news/items/x)\n'
-                     '   来源 · 发布于 11-30 00:30 · 观点\n   摘要：x\n' + E,
-        '旧端点 200 空数组（JSON 错误体）': '{"schemaVersion":1,"items":[],"page":{"count":0}}',
-        '缺起始标记': '1. [标题](https://aihot.news/items/x)\n' + E,
-    }
-    for name, body in bad_cases.items():
+
+    def header(n):
+        return (f'# AIHOT 全部公开动态 · 最近 7 天\n\n{n} 条，从新到旧，时间为北京时间。\n\n')
+
+    def entry(ts='11-30 00:30', summary='   摘要：正文摘要\n', origin='   原文：https://e.com/a\n'):
+        return ('1. [标题](https://aihot.news/items/x)\n'
+                f'   来源 · 发布于 {ts} · 观点\n'
+                f'{summary}{origin}')
+
+    # (名称, 响应体, 期望命中的错误信息片段)
+    bad_cases = [
+        # —— 计数核对 ——
+        ('声明 2 条但只有 1 条（截断）', header(2) + S + '\n' + entry() + E, '声明'),
+        ('缺 count header', '# AIHOT 全部公开动态 · 最近 7 天\n\n' + S + '\n' + entry() + E, '声明条数'),
+        # —— 标记完整性 ——
+        ('marker-only（起止标记都在但没有条目）', header(1) + S + '\n' + E, '没有任何条目'),
+        ('只有起始 marker', header(1) + S + '\n', '结束标记'),
+        ('截断（缺结束标记）', header(1) + S + '\n' + entry(), '结束标记'),
+        ('缺起始标记', header(1) + '1. [标题](https://aihot.news/items/x)\n' + E, '起始标记'),
+        # —— 逐条 schema（都带合法 header，确保走到 schema 校验）——
+        ('坏时间', header(1) + S + '\n' + entry(ts='13-45 99:99') + E, '时间非法'),
+        # meta 行格式不符 → 逐条 schema 先报缺字段（不是走时间分支：
+        # meta 行能匹配就必然是 MM-DD HH:MM，坏时间由下一条覆盖）
+        ('meta 行格式不符', header(1) + S + '\n' + entry(ts='11月30日 上午') + E, '缺字段'),
+        ('缺 摘要 字段', header(1) + S + '\n'
+         + entry(summary='') + E, '缺字段'),
+        ('缺 原文 URL 字段', header(1) + S + '\n'
+         + entry(origin='') + E, '缺字段'),
+        # —— 非 Markdown ——
+        ('旧端点 200 空数组（JSON 错误体）', '{"schemaVersion":1,"items":[],"page":{"count":0}}', 'JSON 错误体'),
+        ('HTML 错误页', '<html><body>410 skill retired</body></html>', '起始标记'),
+    ]
+    for name, body, expect in bad_cases:
         try:
             fa.parse_response(body, now)
             raise AssertionError(f'{name} 应当报错但解析成功了')
-        except fa.AihotParseError:
-            pass
+        except fa.AihotParseError as e:
+            assert expect in str(e), f'{name} 的错误信息应包含「{expect}」，实际：{e}'
+
     # 正常条目：北京时间 00:30 的条目必须落在同一天（不能算前一天）
-    items = fa.parse_response(header + S + '\n' + entry.format(ts='11-30 00:30') + E, now)
+    items = fa.parse_response(header(1) + S + '\n' + entry() + E, now)
     assert len(items) == 1, f'应解析出 1 条，实际 {len(items)}'
     got = items[0]['published_dt']
     assert got.hour == 0 and got.minute == 30 and got.day == 30, f'北京时间跨日归档错误：{got.isoformat()}'
@@ -502,6 +520,34 @@ def t14_aihot_parser_fail_closed(f):
     assert items[0]['url'] == 'https://e.com/a' and items[0]['source'] == '来源'
     assert items[0]['publishedAt'].startswith('2026-11-29T16:30'), \
         f'publishedAt 应为北京时间当日对应的 UTC：{items[0]["publishedAt"]}'
+
+
+def t15_aihot_fetch_curl_fail_closed(f):
+    """fetch() 必须因 curl 非零退出而报错，且 curl 命令确实带 --fail-with-body。"""
+    import fetch_aihot as fa
+    seen = {}
+
+    class FakeResult:
+        returncode = 22
+        stdout = '<html><body>410 skill retired</body></html>'
+        stderr = ''
+
+    def fake_run(argv, **kwargs):
+        seen['argv'] = argv
+        return FakeResult()
+
+    orig = fa.subprocess.run
+    fa.subprocess.run = fake_run
+    try:
+        try:
+            fa.fetch(hours=48)
+            raise AssertionError('curl 非零退出时 fetch() 必须报错')
+        except RuntimeError as e:
+            assert 'rc=22' in str(e) or '410' in str(e), f'错误信息应带出原因：{e}'
+        assert '--fail-with-body' in seen.get('argv', []), \
+            f'curl 调用必须带 --fail-with-body：{seen.get("argv")}'
+    finally:
+        fa.subprocess.run = orig
 
 
 TESTS = [
@@ -522,6 +568,7 @@ TESTS = [
     ('闸门拦 url 重复与缺 raw', t15_gate_blocks_url_dup_and_missing_raw),
     ('抓取不完整默认失败', t16_partial_fetch_is_not_success),
     ('AIHOT 解析器 fail-closed', t14_aihot_parser_fail_closed),
+    ('AIHOT fetch 对 curl 非零退出 fail-closed', t15_aihot_fetch_curl_fail_closed),
 ]
 
 
