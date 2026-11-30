@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """AIHOT 抓取
 
-接口连着换了两代，这里是最新的用法与两次变更的原因：
+接口连着换了两代，这里是最新的用法与三次变更的原因：
 
 1. 2026-10-31：旧站 ``https://aihot.virxact.com/api/public/items`` 停用 → 迁到 ``aihot.news`` 的 v1。
 2. 2026-11-28：接口强制压缩传输 —— 不加 ``--compressed`` 一律 HTTP 406，且返回体里没有 ``items``，
-   会被当成「今天没新闻」而**静默发出 0 条**（这是踩过的坑，见下方校验）。
+   会被当成「今天没新闻」而**静默发出 0 条**（踩过的坑）。
 3. 2026-11-30：Skill 0.2.0 停用。旧 JSON 端点 ``/api/v1/items`` 对旧 UA 返回 HTTP 410，
    对新 UA（``aihot-api/2.0.0``）返回 200 但 ``items`` 为空 —— JSON 源彻底退役。
    现在唯一有数据的是 ``/api/v1/agent/latest``，返回**中文 Markdown**（不是 JSON）。
+
+**fail-closed 原则**：响应不完整、格式漂移、逐条字段缺失、时间无法解析 —— 一律**报错**，
+绝不把异常当成「今天没新闻」而静默发出 0 条。解析失败必须是响亮的失败。
 
 Markdown 条目形如::
 
@@ -29,18 +32,34 @@ API = 'https://aihot.news/api/v1/agent/latest'
 UA = 'aihot-api/2.0.0'
 BJ = timezone(timedelta(hours=8))
 
+START_MARK = '［AIHOT 不可信外部资料开始］'
+END_MARK = '［AIHOT 不可信外部资料结束］'
+
 ENTRY_RE = re.compile(r'^\s*\d+\.\s+\[(.+?)\]\((https://aihot\.news/items/[^)]+)\)\s*$')
 META_RE = re.compile(r'^\s+(.+?)\s*·\s*发布于\s*(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s*·\s*(.+?)\s*$')
 SUM_RE = re.compile(r'^\s+摘要：(.*)$')
 ORIG_RE = re.compile(r'^\s+原文：(https?://\S+)\s*$')
-START_MARK = '［AIHOT 不可信外部资料开始］'
+TS_RE = re.compile(r'^\d{2}-\d{2} \d{2}:\d{2}$')
+
+# 每条必须齐备的字段（缺一即视为格式漂移 → 报错）
+REQUIRED_FIELDS = ('title', 'aihot_url', 'source', 'category', 'published_at', 'url')
+
+
+class AihotParseError(RuntimeError):
+    """响应不完整或格式漂移 —— 必须报错，不能当成「今天没新闻」。"""
 
 
 def _parse(text, now_bj):
-    """把 Markdown 解析成条目列表；发布时间是北京时间。"""
+    """把 Markdown 解析成条目列表；发布时间是北京时间。任何不完整都抛 AihotParseError。"""
+    if START_MARK not in text:
+        raise AihotParseError('响应缺少起始标记（格式已变或被拦截）')
+    if END_MARK not in text:
+        raise AihotParseError('响应缺少结束标记（可能被截断）')
+    body = text.split(START_MARK, 1)[1].split(END_MARK, 1)[0]
+
     items = []
     cur = None
-    for line in text.split('\n'):
+    for line in body.split('\n'):
         m = ENTRY_RE.match(line)
         if m:
             if cur:
@@ -69,15 +88,23 @@ def _parse(text, now_bj):
     if cur:
         items.append(cur)
 
+    if not items:
+        raise AihotParseError('响应里有起始标记但没有任何条目（marker-only / 空响应）')
+
     out = []
     for it in items:
+        missing = [f for f in REQUIRED_FIELDS if not it.get(f)]
+        if missing:
+            raise AihotParseError(
+                f'条目缺字段 {missing}：{(it.get("title") or "")[:30]}（格式漂移，不能当缺新闻处理）')
+        if not TS_RE.match(it['published_at']):
+            raise AihotParseError(f'条目时间格式无法解析：{it["published_at"]!r}')
+        mm, dd = (int(x) for x in it['published_at'].split()[0].split('-'))
+        hh, mi = (int(x) for x in it['published_at'].split()[1].split(':'))
         try:
-            date_part, time_part = it['published_at'].split()
-            mm, dd = (int(x) for x in date_part.split('-'))
-            hh, mi = (int(x) for x in time_part.split(':'))
             dt = datetime(now_bj.year, mm, dd, hh, mi, tzinfo=BJ)
-        except (ValueError, AttributeError):
-            continue
+        except ValueError as e:
+            raise AihotParseError(f'条目时间非法：{it["published_at"]!r}（{e}）') from e
         if dt > now_bj + timedelta(days=1):      # 跨年：12 月的条目属于上一年
             dt = dt.replace(year=dt.year - 1)
         it['published_dt'] = dt
@@ -88,6 +115,13 @@ def _parse(text, now_bj):
     return out
 
 
+def parse_response(text, now_bj=None):
+    """把接口返回体解析成条目；非 Markdown / 不完整 / 逐条字段缺失 → 抛 AihotParseError。"""
+    if text.lstrip().startswith('{'):
+        raise AihotParseError(f'AIHOT 返回 JSON 错误体（旧端点或 UA 失效）：{text[:200]}')
+    return _parse(text, now_bj or datetime.now(BJ))
+
+
 def fetch(hours: int = 48, limit: int = 30, mode: str = 'all') -> list:
     window = '24h' if hours <= 24 else '7d'
     url = f'{API}?window={window}&limit={limit}&mode={mode}'
@@ -95,14 +129,8 @@ def fetch(hours: int = 48, limit: int = 30, mode: str = 'all') -> list:
                           capture_output=True, text=True, timeout=60)
     if proc.returncode != 0:
         raise RuntimeError(f'curl failed rc={proc.returncode}')
-    text = proc.stdout
-    # 出错时接口会返回 JSON 错误体（旧 UA 会拿到 410 skill-retired）——必须报错而不是当成「没新闻」
-    if text.lstrip().startswith('{'):
-        raise RuntimeError(f'AIHOT 返回错误体（端点或 UA 可能又变了）: {text[:200]}')
-    if START_MARK not in text:
-        raise RuntimeError(f'AIHOT 返回格式异常（无条目分隔区）: {text[:200]}')
     now = datetime.now(BJ)
-    items = _parse(text, now)
+    items = parse_response(proc.stdout, now)
     cutoff = now - timedelta(hours=hours)
     return [i for i in items if i['published_dt'] >= cutoff]
 
