@@ -472,7 +472,13 @@ def t14_aihot_parser_fail_closed(f):
              '   来源 · 发布于 {ts} · 观点\n'
              '   摘要：正文摘要\n'
              '   原文：https://e.com/a\n')
+    header = '# AIHOT 全部公开动态 · 最近 7 天\n\n1 条，从新到旧，时间为北京时间。\n\n'
     bad_cases = {
+        '声明条数与实际不符': '# AIHOT 全部公开动态 · 最近 7 天\n\n2 条，从新到旧，时间为北京时间。\n\n'
+                           + S + '\n' + entry.format(ts='11-30 00:30') + E,
+        '缺 摘要 字段': S + '\n1. [标题](https://aihot.news/items/x)\n'
+                     '   来源 · 发布于 11-30 00:30 · 观点\n   原文：https://e.com/a\n' + E,
+        'HTTP 错误页（--fail-with-body 下的 body）': '<html><body>410 skill retired</body></html>',
         'marker-only': S + '\n',
         '截断（缺结束标记）': S + '\n' + entry.format(ts='11-30 00:30'),
         '坏时间': S + '\n' + entry.format(ts='13-45 99:99') + E,
@@ -488,7 +494,7 @@ def t14_aihot_parser_fail_closed(f):
         except fa.AihotParseError:
             pass
     # 正常条目：北京时间 00:30 的条目必须落在同一天（不能算前一天）
-    items = fa.parse_response(S + '\n' + entry.format(ts='11-30 00:30') + E, now)
+    items = fa.parse_response(header + S + '\n' + entry.format(ts='11-30 00:30') + E, now)
     assert len(items) == 1, f'应解析出 1 条，实际 {len(items)}'
     got = items[0]['published_dt']
     assert got.hour == 0 and got.minute == 30 and got.day == 30, f'北京时间跨日归档错误：{got.isoformat()}'

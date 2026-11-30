@@ -159,7 +159,7 @@ curl -s "https://openapi.itjuzi.com/investevent/get_investevent_list_v2?date_pat
 |---|---|---|
 | 10-31 | 旧站 `aihot.virxact.com/api/public/items` 停用 | 迁到 `aihot.news` |
 | 11-28 | 强制压缩传输 | 不加 `--compressed` → HTTP 406，且返回体里没有 `items` → **静默发 0 条** |
-| 11-30 | Skill 0.2.0 停用 | 旧 JSON 端点 `/api/v1/items` 对旧 UA 返回 410、对新 UA 返回 200 但 `items` 为空 → **JSON 源彻底退役** |
+| 11-30 | Skill 0.2.0 停用 | 旧 JSON 端点 `/api/v1/items` 服务端行为反复变化（观测到 410 / 200 空数组 / 200 正常条数）→ **不得依赖旧端点** |
 
 **当前端点**：`https://aihot.news/api/v1/agent/latest?window=7d&limit=30&mode=all`
 - 请求头：`User-Agent: aihot-api/2.0.0`；**必须 `--compressed`**
@@ -173,8 +173,12 @@ python3 fetch_aihot.py 48 --json    # JSON 数组，可直接喂 pipeline import
 ```
 
 **fail-closed（重要）**：`fetch_aihot.py` 对下列情况一律**报错**，绝不当成「今天没新闻」：
-缺起始标记 / 缺结束标记（响应被截断）/ marker-only 无条目 / 非 Markdown 返回体（旧端点错误体或 410）/
-逐条缺 `title·aihot_url·source·category·published_at·url` / 条目时间格式非法或无法解析。
+- HTTP 非 2xx（curl 用 `--fail-with-body`，错误体一并带出）
+- 缺起始标记 / 缺结束标记（响应被截断）/ marker-only 无条目 / 非 Markdown 返回体
+- **响应头声明的条数与实际解析出的完整条目数不一致**（响应头会写「N 条，从新到旧，…」）
+- 逐条缺 `title·aihot_url·source·category·published_at·url·summary` 任一字段
+- 条目时间格式非法或无法解析
+
 条目数从旧接口的 ~4 条/48h 提升到 ~29 条/48h，且带摘要原文。
 
 挑与一级市场视角相关的条目（资本开支、融资、ARR、重要模型/产品、政策）。**发布时刻是北京时间**，
