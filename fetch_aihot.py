@@ -6,8 +6,8 @@
 1. 2026-10-31：旧站 ``https://aihot.virxact.com/api/public/items`` 停用 → 迁到 ``aihot.news`` 的 v1。
 2. 2026-11-28：接口强制压缩传输 —— 不加 ``--compressed`` 一律 HTTP 406，且返回体里没有 ``items``，
    会被当成「今天没新闻」而**静默发出 0 条**（踩过的坑）。
-3. 2026-11-30：Skill 0.2.0 停用。旧 JSON 端点 ``/api/v1/items`` 对旧 UA 返回 HTTP 410，
-   对新 UA（``aihot-api/2.0.0``）返回 200 但 ``items`` 为空 —— JSON 源彻底退役。
+3. 2026-11-30：Skill 0.2.0 停用，旧 JSON 端点 ``/api/v1/items`` 的行为在服务端反复变化
+   （观测到过 410、也观测到过 200 + 空数组、也观测到过 200 + 正常条数）—— **不得依赖旧端点**。
    现在唯一有数据的是 ``/api/v1/agent/latest``，返回**中文 Markdown**（不是 JSON）。
 
 **fail-closed 原则**：响应不完整、格式漂移、逐条字段缺失、时间无法解析 —— 一律**报错**，
@@ -42,7 +42,10 @@ ORIG_RE = re.compile(r'^\s+原文：(https?://\S+)\s*$')
 TS_RE = re.compile(r'^\d{2}-\d{2} \d{2}:\d{2}$')
 
 # 每条必须齐备的字段（缺一即视为格式漂移 → 报错）
-REQUIRED_FIELDS = ('title', 'aihot_url', 'source', 'category', 'published_at', 'url')
+REQUIRED_FIELDS = ('title', 'aihot_url', 'source', 'category', 'published_at', 'url', 'summary')
+
+# 响应头会声明本次返回的条数（如「3 条，从新到旧，…」）→ 与实际解析条数必须一致
+COUNT_RE = re.compile(r'^\s*(\d+)\s*条', re.M)
 
 
 class AihotParseError(RuntimeError):
@@ -91,6 +94,15 @@ def _parse(text, now_bj):
     if not items:
         raise AihotParseError('响应里有起始标记但没有任何条目（marker-only / 空响应）')
 
+    # 完整性核对：响应头声明的条数必须等于实际解析出的完整条目数
+    head = text.split(START_MARK, 1)[0]
+    m = COUNT_RE.search(head)
+    if not m:
+        raise AihotParseError('响应头没有声明条数，无法核对完整性（格式已变？）')
+    declared = int(m.group(1))
+    if declared != len(items):
+        raise AihotParseError(f'响应头声明 {declared} 条、实际解析出 {len(items)} 条 → 响应不完整（被截断？）')
+
     out = []
     for it in items:
         missing = [f for f in REQUIRED_FIELDS if not it.get(f)]
@@ -125,10 +137,12 @@ def parse_response(text, now_bj=None):
 def fetch(hours: int = 48, limit: int = 30, mode: str = 'all') -> list:
     window = '24h' if hours <= 24 else '7d'
     url = f'{API}?window={window}&limit={limit}&mode={mode}'
-    proc = subprocess.run(['curl', '-sL', '--compressed', '-H', f'User-Agent: {UA}', url],
+    # --fail-with-body：HTTP 4xx/5xx 直接让 curl 失败，同时保留响应体（便于报错时说明原因）
+    proc = subprocess.run(['curl', '-sL', '--fail-with-body', '--compressed',
+                           '-H', f'User-Agent: {UA}', url],
                           capture_output=True, text=True, timeout=60)
     if proc.returncode != 0:
-        raise RuntimeError(f'curl failed rc={proc.returncode}')
+        raise RuntimeError(f'curl failed rc={proc.returncode}: {proc.stdout[:200] or proc.stderr[:200]}')
     now = datetime.now(BJ)
     items = parse_response(proc.stdout, now)
     cutoff = now - timedelta(hours=hours)
