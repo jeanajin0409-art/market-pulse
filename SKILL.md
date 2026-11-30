@@ -32,7 +32,7 @@ fetch ──► raw_candidates(DB) ──► 人工逐条精选，写 sum/why/ca
 |---|---|
 | `scripts/pipeline.py` | migrate / fetch / import-aihot / list / accept / stats |
 | `scripts/build.py` | build（含发布硬闸门）/ post / dry-run |
-| `fetch_aihot.py` | AIHOT v1 抓取封装（`--json` 可直接喂 pipeline） |
+| `fetch_aihot.py` | AIHOT 抓取封装（Agent Markdown 端点；`--json` 可直接喂 pipeline） |
 | `x_scan/scan.py` | X 账号抓取（conda 环境 `dealhot-x`） |
 | `samples/` | 精选输入 JSON 与渲染样稿（重做历史时作为参照） |
 | `dealhot.db` | 唯一事实源（不入 git） |
@@ -151,24 +151,36 @@ curl -s "https://openapi.itjuzi.com/investevent/get_investevent_list_v2?date_pat
 
 **配额纪律**：限流 1800 秒/200 次，总调用次数有上限。每日标准用量 = 1 次 token + 4 端点 × 2 窗口 × 2 序 ≈ 17 次，足够；**不要翻页轰炸、不要逐条查事件详情**。
 
-### 2.2 AIHOT v1（`fetch_aihot.py`）
+### 2.2 AIHOT（`fetch_aihot.py`）
 
-> ⚠️ **旧接口已于 2026-10-31 停用**：`https://aihot.virxact.com/api/public/items` 现在会 `301` → 目标路径 `404` + 空 body，**静默拿不到数据**（不报错）。不要再用旧地址。
+接口在 2026-10-31 / 11-28 / 11-30 连换三代，**当前唯一可用的是 Agent Markdown 端点**：
 
-新接口：`https://aihot.news/api/v1/items?mode=selected&limit=60&window=7d`
+| 时间 | 变化 | 后果 |
+|---|---|---|
+| 10-31 | 旧站 `aihot.virxact.com/api/public/items` 停用 | 迁到 `aihot.news` |
+| 11-28 | 强制压缩传输 | 不加 `--compressed` → HTTP 406，且返回体里没有 `items` → **静默发 0 条** |
+| 11-30 | Skill 0.2.0 停用 | 旧 JSON 端点 `/api/v1/items` 对旧 UA 返回 410、对新 UA 返回 200 但 `items` 为空 → **JSON 源彻底退役** |
+
+**当前端点**：`https://aihot.news/api/v1/agent/latest?window=7d&limit=30&mode=all`
+- 请求头：`User-Agent: aihot-api/2.0.0`；**必须 `--compressed`**
+- 返回**中文 Markdown**（不是 JSON），每条形如：
+  `1. [标题](https://aihot.news/items/<id>)` / `来源 · 发布于 11-30 07:56 · 观点` / `摘要：…` / `原文：https://…`
+- `limit` 范围 1–30；限流同 IP 每分钟约 60 次、每小时（接口+RSS+文章）合计 150 次
 
 ```bash
 python3 fetch_aihot.py 48           # 打印近 48h 候选
 python3 fetch_aihot.py 48 --json    # JSON 数组，可直接喂 pipeline import-aihot
 ```
 
-**v1 参数映射**（旧 → 新）：`take` → `limit`；`since` → `window`（**只接受 `'24h'` / `'7d'`**）；去掉 `fields`；旧 `cursor` 弃用。
-**v1 字段映射**：`item.url` → `item.links.original`（fallback `links.aihot`）；`item.source`（字符串）→ `item.source.name`（对象）。`title`/`summary`/`category`/`score`/`publishedAt` 不变。
-迁移指南：https://aihot.news/agent?tab=api#legacy-api-migration
+**fail-closed（重要）**：`fetch_aihot.py` 对下列情况一律**报错**，绝不当成「今天没新闻」：
+缺起始标记 / 缺结束标记（响应被截断）/ marker-only 无条目 / 非 Markdown 返回体（旧端点错误体或 410）/
+逐条缺 `title·aihot_url·source·category·published_at·url` / 条目时间格式非法或无法解析。
+条目数从旧接口的 ~4 条/48h 提升到 ~29 条/48h，且带摘要原文。
 
-挑 score≥65 且与一级市场视角相关的条目（资本开支、融资、ARR、重要模型/产品、政策）。`publishedAt`（UTC）转北京时间 = +8 小时。
+挑与一级市场视角相关的条目（资本开支、融资、ARR、重要模型/产品、政策）。**发布时刻是北京时间**，
+跨 00:00–07:59 的条目属于北京时间当日，不得落回前一天。
 
-**注意**：AIHOT 公开 API 只有 7 天窗口，**不能回溯历史**。历史重做只能靠 IT桔子接口 + 仓库已有产物。
+**注意**：AIHOT 只有 7 天窗口，**不能回溯历史**。历史重做只能靠 IT桔子接口 + 仓库已有产物。
 
 ### 2.3 X (Twitter) 抓取
 

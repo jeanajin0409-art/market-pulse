@@ -29,6 +29,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / 'scripts'))
+sys.path.insert(0, str(REPO))          # fetch_aihot.py 在仓库根目录
 import pipeline  # noqa: E402  —— 复用生产 hash 算法，测试不许手填 hash
 
 PY = sys.executable
@@ -461,6 +462,42 @@ def t16_partial_fetch_is_not_success(f):
     assert len(json.loads(r.stdout)['last_fetch_errors']) > 0, '失败端点应被记录'
 
 
+def t14_aihot_parser_fail_closed(f):
+    """fetch_aihot 解析器必须 fail-closed：marker-only / 截断 / 坏时间 / 缺字段 / JSON 错误体 全部报错"""
+    import fetch_aihot as fa
+    from datetime import datetime
+    now = datetime(2026, 11, 30, 9, 0, tzinfo=fa.BJ)
+    S, E = fa.START_MARK, fa.END_MARK
+    entry = ('1. [标题](https://aihot.news/items/x)\n'
+             '   来源 · 发布于 {ts} · 观点\n'
+             '   摘要：正文摘要\n'
+             '   原文：https://e.com/a\n')
+    bad_cases = {
+        'marker-only': S + '\n',
+        '截断（缺结束标记）': S + '\n' + entry.format(ts='11-30 00:30'),
+        '坏时间': S + '\n' + entry.format(ts='13-45 99:99') + E,
+        '缺 原文 字段': S + '\n1. [标题](https://aihot.news/items/x)\n'
+                     '   来源 · 发布于 11-30 00:30 · 观点\n   摘要：x\n' + E,
+        '旧端点 200 空数组（JSON 错误体）': '{"schemaVersion":1,"items":[],"page":{"count":0}}',
+        '缺起始标记': '1. [标题](https://aihot.news/items/x)\n' + E,
+    }
+    for name, body in bad_cases.items():
+        try:
+            fa.parse_response(body, now)
+            raise AssertionError(f'{name} 应当报错但解析成功了')
+        except fa.AihotParseError:
+            pass
+    # 正常条目：北京时间 00:30 的条目必须落在同一天（不能算前一天）
+    items = fa.parse_response(S + '\n' + entry.format(ts='11-30 00:30') + E, now)
+    assert len(items) == 1, f'应解析出 1 条，实际 {len(items)}'
+    got = items[0]['published_dt']
+    assert got.hour == 0 and got.minute == 30 and got.day == 30, f'北京时间跨日归档错误：{got.isoformat()}'
+    assert got.utcoffset().total_seconds() == 8 * 3600, '时区应为 UTC+8'
+    assert items[0]['url'] == 'https://e.com/a' and items[0]['source'] == '来源'
+    assert items[0]['publishedAt'].startswith('2026-11-29T16:30'), \
+        f'publishedAt 应为北京时间当日对应的 UTC：{items[0]["publishedAt"]}'
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -478,6 +515,7 @@ TESTS = [
     ('空批次被拒', t14_empty_batch_rejected),
     ('闸门拦 url 重复与缺 raw', t15_gate_blocks_url_dup_and_missing_raw),
     ('抓取不完整默认失败', t16_partial_fetch_is_not_success),
+    ('AIHOT 解析器 fail-closed', t14_aihot_parser_fail_closed),
 ]
 
 
