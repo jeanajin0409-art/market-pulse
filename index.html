@@ -113,7 +113,7 @@
   <div class="nav">
     <button class="menu-btn" id="menuBtn" aria-label="打开筛选">☰</button>
     <div class="logo">Deal<span>HOT</span></div>
-    <div class="date">2026年11月30日 · 星期一</div>
+    <div class="date">2026年12月1日 · 星期二</div>
     <a class="nav-link" href="archive/">往期</a>
     <div class="spacer"></div>
     <input class="search" id="q" type="search" placeholder="搜索标题 / 摘要 / 标签…">
@@ -159,7 +159,7 @@
   <main>
     <div class="lead">
       <h1>今日导读</h1>
-      <p>今日新增 3 条。<strong>WSJ 报道 SpaceX 与 Tesla 接近全股票合并</strong>、<strong>21 人密码学专家小组 CIRG 预备声明,AI 实验室或已</strong>、<strong>哈佛论文发现 AI 撰写的论文评审全面优于顶尖人类同行评审</strong> 等。</p>
+      <p>今日新增 3 条。<strong>Anthropic 发布四篇格密码理论论文,提出针对 ML-</strong>、<strong>CIRG 首次声明：Anthropic 的量子格攻击远未破解</strong>、<strong>Anthropic 推迟下一代模型预训练并推进安全举措,Am</strong> 等。</p>
     </div>
     <div class="feed-head">
       <div class="sort-toggle">
@@ -185,6 +185,330 @@
 // cat: minority | ma | ipo | bigtech | ai
 // regions: 中国 美国 亚太 中东 巴西 欧洲 全球
 const ITEMS = [
+// ───────────── X：Rohan Paul (@rohanpaul_ai) 2026-12-01 新增 ──────────────
+{
+  t:"12月1日 09:00",
+  d:"2026-12-01",
+  src:"Anthropic（论文）",
+  cat:"frontier",
+  regions:["美国"],
+  score:88,
+  title:"Anthropic 发布四篇格密码理论论文，提出针对 ML-KEM 和 ML-DSA 的渐近更快量子算法",
+  url:"https://x.com/AnthropicAI/status/2127538548119339339",
+  sum:"Anthropic 发布四篇格密码理论论文，核心结果是一个理论上可对 ML-KEM 与 ML-DSA 背后的数学问题在量子计算机上渐近更快求解的算法；但论文称其仅适用于远超现实使用规模的超大密钥，对现实密钥长度仍显著慢于已有方法。",
+  tags:["模型/技术","政策"]
+},
+{
+  t:"12月1日 09:00",
+  d:"2026-12-01",
+  src:"IT之家·人工智能",
+  cat:"ai",
+  regions:["美国"],
+  score:82,
+  title:"Molecule.one 与谷歌用 Gemini-玛丽亚系统自主推进化学发现，一个月完成选题到实验验证",
+  url:"https://www.ithome.com/1/034/774.htm",
+  sum:"Molecule.one 与谷歌合作测试 AI 能否独立产出有价值的化学研究构想，将 Gemini 4 Argon 与 Molecule.one 的玛丽亚平台组合：10 月 2 日启动后三天内即提出骨架编辑研究方向并拟定一锅法实验方案，整个选题到实验验证约一个月完成。",
+  tags:["模型/技术","产品"]
+},
+{
+  t:"12月1日 09:00",
+  d:"2026-12-01",
+  src:"X：Aravind Srinivas (@AravSrinivas)",
+  cat:"minority",
+  regions:["美国"],
+  score:80,
+  title:"Perplexity 员工每周用 141 个智能体小时",
+  url:"https://x.com/AravSrinivas/status/2127537949768372703",
+  sum:"Perplexity 称其第 90 百分位员工每周使用 141 个智能体小时，远超「9-9-6」的工作分配，且该数字以每周 28% 的速度增长，两个月内增长 8 倍。",
+  tags:["投融资","产品"]
+},
+{
+  t:"12月1日 09:00",
+  d:"2026-12-01",
+  src:"X：Rohan Paul (@rohanpaul_ai)",
+  cat:"bigtech",
+  regions:["美国"],
+  score:84,
+  title:"Anthropic 推迟下一代模型预训练并推进安全举措，Amodei 提议以立法约束前沿模型迭代",
+  url:"https://x.com/rohanpaul_ai/status/2127546103935783272",
+  sum:"Anthropic 将下一代前沿模型的预训练从 11 月推迟至 1 月，至少延后 6 周，并称非因安全事故，若进展不足会继续延长。Amodei 另提议立法：允许政府通过行政程序阻止前沿模型的内部训练和部署，并要求公司在用新模型训练更强模型前等待 60 至 90 天以上。",
+  tags:["政策","大厂"]
+},
+{
+  t:"12月1日 09:00",
+  d:"2026-12-01",
+  src:"X：Rohan Paul (@rohanpaul_ai)",
+  cat:"ai",
+  regions:["全球"],
+  score:86,
+  title:"CIRG 首次声明：Anthropic 的量子格攻击远未破解 NIST 后量子标准",
+  url:"https://x.com/rohanpaul_ai/status/2127547115790574012",
+  sum:"密码学事件审查小组（CIRG）发布首份声明，认定 Anthropic 的量子格攻击远未破解 NIST 后量子标准，其后量子标准 ML-KEM 与 ML-DSA 仍然安全。",
+  tags:["政策","模型/技术"]
+},
+
+// ───────────── IT桔子 2026-12-01 新增 ──────────────
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"Astrobase获得7500万美元A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，Astrobase完成#2。属\"先进制造 > 航空航天\"。",
+  ma_cap:"未披露",
+  tags:["投融资","航空航天"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Guava获得1250万美元种子轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，Guava完成#13。属\"人工智能 > AI技术层\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI技术层"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Lampsy获得110万欧元战略投资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，Lampsy完成#11。属\"医疗健康 > 专科医疗\"。",
+  ma_cap:"未披露",
+  tags:["投融资","专科医疗"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"RhOS完成数亿元天使轮、Pre-A轮两轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，RhOS星跃光影完成#12。属\"人工智能 > AI技术层\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI技术层"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Synature获得548万欧元A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，Synature完成#2。属\"传统制造 > 机械设备\"。",
+  ma_cap:"未披露",
+  tags:["投融资","机械设备"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Trella获得2200万美元Pre-C轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，Trella完成#4。属\"物流 > 货运物流\"。",
+  ma_cap:"未披露",
+  tags:["投融资","货运物流"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"一尘十方完成数千万元人民币天使轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，一尘十方完成#1。属\"前沿科技 > 量子技术\"。",
+  ma_cap:"未披露",
+  tags:["投融资","量子技术"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"伊帕思获得B+轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，伊帕思完成#16。属\"先进制造 > 集成电路\"。",
+  ma_cap:"未披露",
+  tags:["投融资","集成电路"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"光象科技完成数亿元Pre-A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，光象科技完成#12。属\"机器人 > 工业机器人\"。",
+  ma_cap:"未披露",
+  tags:["投融资","工业机器人"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"华脑安全获得近亿人民币天使轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，华脑安全完成#1。属\"前沿科技 > 脑科学\"。",
+  ma_cap:"未披露",
+  tags:["投融资","脑科学"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"奇算光启获得5亿人民币天使轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，奇算光启完成#1。属\"前沿科技 > 光子计算\"。",
+  ma_cap:"未披露",
+  tags:["投融资","光子计算"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"宇杭先进完成天使+轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，宇杭先进完成#1。属\"先进制造 > 新材料\"。",
+  ma_cap:"未披露",
+  tags:["投融资","新材料"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"安领科生物完成超7000万美元B轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，安领科生物完成#3。属\"医疗健康 > 制药\"。",
+  ma_cap:"未披露",
+  tags:["投融资","制药"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"工擎智能获得千万级人民币天使轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，工擎智能完成#1。属\"人工智能 > AI行业应用\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI行业应用"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"影微创新完成超10亿元C轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，影微创新完成#4。属\"人工智能 > AI基础层\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI基础层"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"律动造物融资数千万元",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，律动造物完成#1。属\"先进制造 > 新材料\"。",
+  ma_cap:"未披露",
+  tags:["投融资","新材料"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"德玛克精工获得数亿人民币C+轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，德玛克精工完成#19。属\"先进制造 > 智能装备\"。",
+  ma_cap:"未披露",
+  tags:["投融资","智能装备"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"数联天下获得战略投资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，数联天下完成#11。属\"企业服务 > 行业信息化及解决方案\"。",
+  ma_cap:"未披露",
+  tags:["投融资","行业信息化及解决方案"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"新石器无人车获得战略投资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，新石器无人车完成#11。属\"机器人 > 服务机器人\"。",
+  ma_cap:"未披露",
+  tags:["投融资","服务机器人"]
+},
+{
+  t:"12月1日",
+  d:"2026-12-01",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"高维量芯已完成首轮数千万元融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-01 IT桔子披露，高维量芯完成#1。属\"前沿科技 > 量子技术\"。",
+  ma_cap:"未披露",
+  tags:["投融资","量子技术"]
+},
+
 // ───────────── The Decoder：AI News（RSS） 2026-11-30 新增 ──────────────
 {
   t:"11月30日 09:00",
