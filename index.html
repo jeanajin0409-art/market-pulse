@@ -113,7 +113,7 @@
   <div class="nav">
     <button class="menu-btn" id="menuBtn" aria-label="打开筛选">☰</button>
     <div class="logo">Deal<span>HOT</span></div>
-    <div class="date">2026年12月2日 · 星期三</div>
+    <div class="date">2026年12月3日 · 星期四</div>
     <a class="nav-link" href="archive/">往期</a>
     <div class="spacer"></div>
     <input class="search" id="q" type="search" placeholder="搜索标题 / 摘要 / 标签…">
@@ -159,7 +159,7 @@
   <main>
     <div class="lead">
       <h1>今日导读</h1>
-      <p>今日新增 3 条。<strong>OpenAI 今年现金消耗预计达 450 亿美元,比最初预测</strong>、<strong>Amazon Ergo 上架 Arena 的 Agent A</strong>、<strong>Anthropic 前研究员扎尔凯什发公开信,呼吁阿莫迪与奥</strong> 等。</p>
+      <p>今日新增 3 条。<strong>Jeff Dean 创办的 Discovery Loop 完</strong>、<strong>阶跃星辰CTO朱亦波解析Step 5设计思路：缩短推理与并行</strong>、<strong>金巴尔·马斯克称 AI 领域最终只有少数赢家,支持 Spac</strong> 等。</p>
     </div>
     <div class="feed-head">
       <div class="sort-toggle">
@@ -185,6 +185,330 @@
 // cat: minority | ma | ipo | bigtech | ai
 // regions: 中国 美国 亚太 中东 巴西 欧洲 全球
 const ITEMS = [
+// ───────────── Google AI Studio 2026-12-03 新增 ──────────────
+{
+  t:"12月3日 09:00",
+  d:"2026-12-03",
+  src:"Google AI Studio",
+  cat:"ai",
+  regions:["全球"],
+  score:80,
+  title:"Google 发布 Gemini 4 Live 和 Gemini 4 Live Translate 实时语音模型",
+  url:"https://x.com/GoogleAIStudio/status/2128267464538489146",
+  sum:"Google 发布 Gemini 4 Live 与 Gemini 4 Live Translate 两个实时音频模型：Gemini 4 Live 首音频时间比 Gemini 3.8 Live 快 3 倍以上、降至 0.39 秒，Tau Voice v2 得分 79.6%，并新增可调节的 thinking levels。",
+  tags:["模型/技术","产品"]
+},
+{
+  t:"12月3日 09:00",
+  d:"2026-12-03",
+  src:"IT之家·人工智能",
+  cat:"bigtech",
+  regions:["美国"],
+  score:82,
+  title:"金巴尔·马斯克称 AI 领域最终只有少数赢家，支持 SpaceX 与特斯拉合并",
+  url:"https://www.ithome.com/1/036/061.htm",
+  sum:"金巴尔·马斯克 11 月 30 日在多哈 WSJ Tech: Qatar 大会上表示，AI 领域最终只会有少数赢家，SpaceX 与特斯拉若合并就有机会跻身其中，独立发展则胜算小得多。",
+  tags:["大厂","CAPEX"]
+},
+{
+  t:"12月3日 09:00",
+  d:"2026-12-03",
+  src:"X：Rohan Paul (@rohanpaul_ai)",
+  cat:"minority",
+  regions:["美国"],
+  score:88,
+  title:"Jeff Dean 创办的 Discovery Loop 完成 12 亿美元种子轮",
+  url:"https://x.com/rohanpaul_ai/status/2128254198022312414",
+  sum:"Google 前首席科学家 Jeff Dean 于 8 月联合创办的 Discovery Loop 完成 12 亿美元超额认购种子轮，由 Radical Ventures 和 Khosla Ventures 领投，Alphabet 及 200 多位个人投资人参与，其中包括 Geoffrey Hinton。",
+  tags:["投融资"]
+},
+{
+  t:"12月3日 09:00",
+  d:"2026-12-03",
+  src:"公众号：数字生命卡兹克",
+  cat:"frontier",
+  regions:["中国"],
+  score:78,
+  title:"PICO Space Pro 发布，作者实测用 Agent 一晚开发 VR 过山车",
+  url:"https://mp.weixin.qq.com/s/ztvuJCDiT6lY-t9Fpft01A",
+  sum:"作者提前拿到新一代 XR 头显 PICO Space Pro 并通宵体验：分体式设计使头戴部分仅 264g，配双 4K Micro-OLED、自研芯片 PICO Luna 与全新 PICO OS 6，16G+256G 售价 13499 元；他同时用 Agent 一晚开发出一款 VR 过山车。",
+  tags:["产品","前沿科技"]
+},
+{
+  t:"12月3日 09:00",
+  d:"2026-12-03",
+  src:"阶跃星辰 StepFun",
+  cat:"ai",
+  regions:["中国"],
+  score:84,
+  title:"阶跃星辰CTO朱亦波解析Step 5设计思路：缩短推理与并行工具调用",
+  url:"https://x.com/StepFun_ai/status/2128278041449136145",
+  sum:"阶跃星辰 CTO 朱亦波解析 Step 5 的模型设计思路：每任务平均消耗 53k 输出 token，低于 DeepSeek V4.1 Flash 在 Artificial Analysis 结果中的 139k；核心取向是通过更短推理和并行工具调用更快完成任务，官方鼓励并行执行与子智能体。",
+  tags:["模型/技术","ARR/商业化"]
+},
+
+// ───────────── IT桔子 2026-12-03 新增 ──────────────
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Artaud AI获得种子轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Artaud AI完成#13。属\"人工智能 > AI技术层\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI技术层"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Augment AI获得1亿美元B轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Augment AI完成#3。属\"物流 > 货运物流\"。",
+  ma_cap:"未披露",
+  tags:["投融资","货运物流"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Eon io获得2.5亿美元E轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Eon io完成#6。属\"企业服务 > 数据服务\"。",
+  ma_cap:"未披露",
+  tags:["投融资","数据服务"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"FoodMarble获得890万美元A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，FoodMarble完成#2。属\"医疗健康 > 医疗器械\"。",
+  ma_cap:"未披露",
+  tags:["投融资","医疗器械"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Kernel.sh获得6000万美元B轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Kernel.sh完成#3。属\"人工智能 > AI基础层\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI基础层"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Om AI联汇科技获得C+轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，联汇科技Om AI完成#19。属\"人工智能 > AI通用应用\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI通用应用"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"minority",
+  regions:["中国"],
+  score:80,
+  title:"Pareto Credit获得1000万美元种子轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Pareto Credit完成#13。属\"金融 > 借贷\"。",
+  ma_cap:"未披露",
+  tags:["投融资","借贷"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"Quandela获得1.3亿欧元A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Quandela完成#2。属\"先进制造 > 光学光电\"。",
+  ma_cap:"未披露",
+  tags:["投融资","光学光电"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"Rival Security获得1000万美元种子轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Rival Security完成#13。属\"人工智能 > AI行业应用\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI行业应用"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"Sunrise Robotics获得4000万美元A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Sunrise Robotics完成#2。属\"机器人 > 工业机器人\"。",
+  ma_cap:"未披露",
+  tags:["投融资","工业机器人"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"TerraFirma获得2.9亿美元B轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，TerraFirma完成#3。属\"房地产 > 建筑建材\"。",
+  ma_cap:"未披露",
+  tags:["投融资","建筑建材"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"minority",
+  regions:["中国"],
+  score:80,
+  title:"Veridox获得650万美元种子轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，Veridox完成#13。属\"金融 > 保险\"。",
+  ma_cap:"未披露",
+  tags:["投融资","保险"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"中伟半导体获得Pre-A轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，中伟半导体完成#12。属\"先进制造 > 新材料\"。",
+  ma_cap:"未披露",
+  tags:["投融资","新材料"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"傲拓科技今日上市 发行价格18.18元/股",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，傲拓科技完成#8。属\"先进制造 > 工业互联网\"。",
+  ma_cap:"未披露",
+  tags:["投融资","工业互联网"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"华勤技术：拟定增募资不超50亿元",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，华勤技术完成#17。属\"先进制造 > 电子设备\"。",
+  ma_cap:"未披露",
+  tags:["投融资","电子设备"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"华飞数据获得战略投资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，华飞数据完成#11。属\"企业服务 > 数据服务\"。",
+  ma_cap:"未披露",
+  tags:["投融资","数据服务"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"德辰科技首轮亿元级战略融资首期落地",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，德辰科技完成#2。属\"先进制造 > 通信制造\"。",
+  ma_cap:"未披露",
+  tags:["投融资","通信制造"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"bigtech",
+  regions:["中国"],
+  score:80,
+  title:"白泽通境完成种子轮近亿元融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，白泽通境完成#13。属\"人工智能 > AI技术层\"。",
+  ma_cap:"未披露",
+  tags:["投融资","AI技术层"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"碧澄能源获得数亿人民币C+轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，碧澄能源完成#19。属\"先进制造 > 新能源\"。",
+  ma_cap:"未披露",
+  tags:["投融资","新能源"]
+},
+{
+  t:"12月3日",
+  d:"2026-12-03",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:80,
+  title:"酷莱光电获得数千万人民币天使轮融资",
+  url:"https://www.itjuzi.com/",
+  sum:"2026-12-03 IT桔子披露，酷莱光电完成#1。属\"机器人 > 特种机器人\"。",
+  ma_cap:"未披露",
+  tags:["投融资","特种机器人"]
+},
+
 // ───────────── IT之家·人工智能 2026-12-02 新增 ──────────────
 {
   t:"12月2日 09:00",
