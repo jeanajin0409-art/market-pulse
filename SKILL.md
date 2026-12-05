@@ -116,7 +116,7 @@ raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 **空 `items` 也不算成功**（退出码 2，0 条落库）；
 被拒的候选会持久化 `status=rejected` + `note`。改完想重新收录，先 `python3 scripts/pipeline.py reset --date <D>`。
 
-**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**34 类场景**，无第三方依赖），
+**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**35 类场景**，无第三方依赖），
 其中包含正样本（6/18、6/24）/ 反样本（7/24–7/27 旧版）/ 重做样稿的三组回归。
 
 `build.py build` 的输出必须逐行看：`✓ 发布闸门通过` + 五类统计 + `index.html written` / `archive/<D>.html written` / `archive/index.html updated` / 两行 `JS check ... OK` / `Main page items: N` / `Archive page items: N`。

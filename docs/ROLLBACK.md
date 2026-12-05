@@ -55,7 +55,7 @@ merge 之后、迁库之前没有再跑一次新分支的回归）：
 ```bash
 # ① 在**分支**上先跑回归（此时还没动 main，也没动生产库）
 git checkout fix/dealhot-raw-candidates-pipeline && git pull --ff-only origin fix/dealhot-raw-candidates-pipeline
-python3 tests/run_tests.py                  # 分支回归（34 类场景）—— 不过就不往下走
+python3 tests/run_tests.py                  # 分支回归（35 类场景）—— 不过就不往下走
 
 # ② merge 冲突自检（merge-tree 里不应有冲突标记）
 git checkout main && git pull --ff-only origin main
@@ -66,7 +66,7 @@ git merge-tree $(git merge-base main origin/fix/dealhot-raw-candidates-pipeline)
 # ③ 记回滚点 → merge → **merge 之后再跑一次全量回归**
 git rev-parse HEAD > /tmp/dealhot_cutover_rollback_point.txt   # 回滚点
 git merge --no-ff fix/dealhot-raw-candidates-pipeline
-python3 tests/run_tests.py                  # ← merge 后的 34 项必须再过一遍（合并可能带进冲突/覆盖）
+python3 tests/run_tests.py                  # ← merge 后的 35 项必须再过一遍（合并可能带进冲突/覆盖）
 
 # ④ 备份生产库 → migrate（此时**还没**动生产数据）
 cp dealhot.db "dealhot.db.bak.pre-cutover.$(date +%Y%m%d-%H%M%S)"
@@ -138,7 +138,8 @@ done
 #    ⚠️ 不要用 `date -v+1d` 之类去猜 —— 那是本机 PST 的日历，不是北京日历；
 #       而且**未来日期源站还没披露**，fetch 只会得到 0 条，端到端根本验证不了。
 D=2026-12-06                        # ← 人工指定
-TZ=Asia/Shanghai date -j "$D"        # 核一下：周几、是否已过去
+date -j -f '%Y-%m-%d' "$D" '+%Y-%m-%d %A'          # macOS 核日历：2026-12-06 Sunday
+TZ=Asia/Shanghai date '+当前北京时间 %F %T (UTC%z)'   # 现在几点了（北京时间）
 python3 -c "import sqlite3;print('DB 该日 items:', sqlite3.connect('dealhot.db').execute(\"select count(*) from items where date='$D'\").fetchone()[0])"
 #   → 必须是 0（该日还没被旧链路发布过）；不为 0 就换一天
 
@@ -214,7 +215,7 @@ raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> 
 
 ## 4. 切前检查清单（每项都要实测跑一遍）
 
-- [ ] `python3 tests/run_tests.py` → **34/34 passed**（分支上跑一次，merge 后再跑一次）
+- [ ] `python3 tests/run_tests.py` → **35/35 passed**（分支上跑一次，merge 后再跑一次）
 - [ ] `python3 scripts/pipeline.py migrate` 跑两次，结果一致（幂等）
 - [ ] `fetch` 之后 `items` 行数**不变**（只进 raw_candidates）
 - [ ] `accept` 前后 `items` 行数差 = 精选条数；一条不合格时**整批 0 条落库**且退出码非 0

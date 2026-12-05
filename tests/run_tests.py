@@ -979,6 +979,29 @@ def t32_seed_raw_empty_items_is_explicit_declaration(f):
 
 
 
+
+def t33_seed_raw_rejects_bad_items_and_dates(f):
+    """seed-raw 的输入层：非空 items 里任一条坏 → 整批拒；只有 items:[] 才是合法空声明；
+    payload.date 必须是**真实存在**的日期（2026-99-99 不该被正则放过）。"""
+    f.migrate()
+    bad = write_json(f.tmp / 'bad.json', {
+        'date': '2026-07-24',
+        'items': [{'source': 'AIHOT', 'source_id': 'x1', 'title': '坏种子', 'url': 'not-a-url'}]})
+    r = run([PIPE, 'seed-raw', '--date', '2026-07-24', '--file', bad], f.env)
+    assert r.returncode != 0, '非空文件里的坏条目必须整批拒（不能当「显式空声明」）'
+    conn = f.conn()
+    n = conn.execute("SELECT COUNT(*) FROM raw_candidates WHERE event_date='2026-07-24'").fetchone()[0]
+    st = conn.execute("SELECT status FROM fetch_status WHERE date='2026-07-24' AND source='AIHOT'").fetchone()
+    conn.close()
+    assert n == 0, f'坏批次不得写入候选：{n}'
+    assert st and st[0] == 'failed', f'状态应是 failed：{st}'
+    # 不存在的日期
+    bad2 = write_json(f.tmp / 'baddate.json', {'date': '2026-99-99', 'items': []})
+    r = run([PIPE, 'seed-raw', '--date', '2026-07-24', '--file', bad2], f.env)
+    assert r.returncode != 0, '不存在的日期必须被拒'
+    assert '日期' in (r.stdout + r.stderr), f'报错应说明日期非法：{r.stdout}'
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -1014,6 +1037,7 @@ TESTS = [
     ('import-aihot 输入层 fail-closed', t30_import_aihot_rejects_bad_payloads),
     ('seed-raw 核对 payload.date', t31_seed_raw_checks_payload_date),
     ('seed-raw 空 items 是显式声明', t32_seed_raw_empty_items_is_explicit_declaration),
+    ('seed-raw 拒绝坏条目与假日期', t33_seed_raw_rejects_bad_items_and_dates),
 ]
 
 

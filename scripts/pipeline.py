@@ -1082,19 +1082,34 @@ def _cmd_seed_raw(args):
     items = payload.get('items')
     if not isinstance(items, list):
         raise ValueError('种子文件里的 items 不是数组')
-    # **payload.date 必须逐字等于 --date** —— 否则会把别的日期的条目改记成这一天
+    # **payload.date 必须逐字等于 --date** —— 否则会把别的日期的条目改记成这一天。
+    # 用真实日期解析校验（正则会放过 2026-99-99 这种不存在的日期）
     payload_date = (payload.get('date') or '').strip()
-    if not re.match(r'^\d{4}-\d{2}-\d{2}$', payload_date):
-        raise ValueError(f'种子文件缺 ISO 日期或格式不对：date={payload_date!r}')
+    try:
+        datetime.strptime(payload_date, '%Y-%m-%d')
+    except ValueError:
+        raise ValueError(f'种子文件的 date 不是合法日期：date={payload_date!r}')
     if payload_date != args.date:
         raise ValueError(f'种子文件的 date（{payload_date}）与 --date（{args.date}）不一致 —— '
                          f'不允许把别的日期的条目记到这一天')
     rows = []
+    bad = []
     for it in items:
+        # **非空文件里的坏条目不能等价成「显式空声明」** —— 整批拒，否则
+        # 「一个坏种子 + rc=0 + archived」就成了另一条 fail-open 通道
+        if not isinstance(it, dict):
+            bad.append(('条目不是对象', str(it)[:40]))
+            continue
         title = (it.get('title') or '').strip()
         url = (it.get('url') or '').strip()
-        if not title or not url.startswith('http'):
-            print(f'  ✗ 跳过（缺标题或 URL）：{title[:40]}')
+        if not title:
+            bad.append(('缺 title', str(it)[:40]))
+            continue
+        if not url.startswith(('http://', 'https://')):
+            bad.append(('url 不是 http(s)', f'{title[:28]} → {url[:30]}'))
+            continue
+        if not (it.get('source') or '').strip():
+            bad.append(('缺 source', title[:30]))
             continue
         src = (it.get('source') or 'AIHOT').strip()
         source_id = str(it.get('source_id') or '').strip()
@@ -1117,6 +1132,8 @@ def _cmd_seed_raw(args):
             'subject': (it.get('subject') or '').strip(),
             'raw_json': json.dumps(it, ensure_ascii=False),
         })
+    if bad:
+        raise ValueError(f'{len(bad)} 条种子条目不合格（整批拒绝，0 条新增）：{bad[:5]}')
     added, existed = insert_candidates(rows)
     print(f'✓ 历史种子候选：新增 {added}，已存在 {existed}（{args.date}）')
     print('   提醒：这些条目只登记为候选，仍要过 screen 硬筛 + accept 闸门才能发布。')
