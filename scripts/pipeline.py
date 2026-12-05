@@ -423,8 +423,17 @@ def insert_candidates(rows):
                   r['title'], r['summary'], r['category'], r['score'], r['round_name'], r['amount'],
                   r['parties'], r['content_hash'], r.get('event_hash'), r.get('subject'), r['raw_json']))
             added += 1
-        except sqlite3.IntegrityError:
-            existed += 1
+        except sqlite3.IntegrityError as e:
+            # **只吞唯一键冲突**（同一条候选重复抓到了）。其他完整性错误（NOT NULL / CHECK…）
+            # 必须响亮地失败 —— 旧实现一律当「已存在」，把 event_date=None 这类真错误
+            # 变成 rc=0 的假成功（2026-12-05 @Detong 验收指出）。
+            msg = str(e)
+            if 'UNIQUE constraint failed' in msg and 'content_hash' in msg:
+                existed += 1
+                continue
+            conn.rollback()
+            conn.close()
+            raise RuntimeError(f'写入 raw_candidates 失败（不是唯一键冲突，是真的写错了）：{msg}') from e
     conn.commit()
     conn.close()
     return added, existed
@@ -436,6 +445,7 @@ def cmd_fetch(args):
     except Exception as e:
         print(f'✗ 抓取不完整：取 token 失败（{e}）')
         _record_fetch_errors([f'token: {e}'])
+        record_fetch_status(args.date, 'IT桔子', 'failed', f'token: {e}')
         if not args.allow_partial:
             return 5
         print('   → 已用 --allow-partial：接受空结果（失败端点已记入 meta.fetch_errors）')
@@ -494,11 +504,15 @@ def cmd_fetch(args):
             print('   ', e)
         _record_fetch_errors(failed)
         if not args.allow_partial:
+            # 记 failed —— build/post 会因此拒绝发布（fail-closed 不只靠操作者停手）
+            record_fetch_status(args.date, 'IT桔子', 'failed', '; '.join(failed))
             print('   → 默认按**失败**处理（不当作完整抓取）；要接受部分结果请显式加 --allow-partial')
             return 5
-        print('   → 已用 --allow-partial：接受部分结果（失败端点已记入 meta.fetch_errors）')
+        record_fetch_status(args.date, 'IT桔子', 'partial_allowed', '; '.join(failed))
+        print('   → 已用 --allow-partial：接受部分结果（失败端点已记入 meta.fetch_errors 与 fetch_status）')
     else:
         _record_fetch_errors([])
+        record_fetch_status(args.date, 'IT桔子', 'complete', f'{len(all_rows)} 条候选')
     return 0
 
 
@@ -514,6 +528,46 @@ def _record_fetch_errors(errors):
         conn.close()
     except sqlite3.Error:
         pass
+
+
+# ── 抓取完整性状态（日期 + 来源）──────────────────────────────────────────
+# build/post 必须读它：抓取失败却照样发页，等于「fail-closed 只靠操作者停手」。
+FETCH_STATUS_TABLE = '''CREATE TABLE IF NOT EXISTS fetch_status (
+    date TEXT NOT NULL,
+    source TEXT NOT NULL,
+    status TEXT NOT NULL,          -- complete | partial_allowed | archived | failed
+    detail TEXT,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (date, source)
+)'''
+
+# 允许发布的状态（其余一律拒绝发布）
+FETCH_STATUS_OK = ('complete', 'partial_allowed', 'archived')
+# 抓取来源（每个发布日都必须有这两类的记录）
+FETCH_SOURCES = ('IT桔子', 'AIHOT')
+
+
+def record_fetch_status(date_str, source, status, detail=''):
+    """记录某日某来源的抓取完整性状态。"""
+    conn = get_conn()
+    conn.execute(FETCH_STATUS_TABLE)
+    conn.execute('''INSERT OR REPLACE INTO fetch_status (date, source, status, detail, updated_at)
+                    VALUES (?,?,?,?,?)''',
+                 (date_str, source, status, detail, now_iso()))
+    conn.commit()
+    conn.close()
+
+
+def read_fetch_status(date_str):
+    """读某日各来源的抓取状态 → {source: (status, detail)}。表不存在 = 空。"""
+    try:
+        conn = get_conn()
+        rows = conn.execute('SELECT source, status, detail FROM fetch_status WHERE date = ?',
+                            (date_str,)).fetchall()
+        conn.close()
+    except sqlite3.Error:
+        return {}
+    return {r[0]: (r[1], r[2] or '') for r in rows}
 
 
 def cmd_import_aihot(args):
@@ -553,6 +607,8 @@ def cmd_import_aihot(args):
         })
     added, existed = insert_candidates(rows)
     print(f'✓ AIHOT 候选新增 {added}，已存在 {existed}（事件日期按北京时间 UTC+8 计算）')
+    # 抓取成功（哪怕 0 条候选）→ 该日 AIHOT 来源是完整的
+    record_fetch_status(args.date, 'AIHOT', 'complete', f'{len(rows)} 条候选（新增 {added}）')
     return 0
 
 
@@ -939,9 +995,13 @@ def cmd_screen(args):
 
 def cmd_seed_raw(args):
     payload = json.loads(Path(args.file).read_text())
-    items = payload.get('items') if isinstance(payload, dict) else payload
-    if not isinstance(items, list) or not items:
-        print('✗ 种子文件里没有 items')
+    if not isinstance(payload, dict) or 'items' not in payload:
+        print('✗ 种子文件需要 {"date": "...", "items": [...]}（items 可以是空数组，'
+              '表示「该日该来源确实没有候选」）')
+        return 2
+    items = payload.get('items')
+    if not isinstance(items, list):
+        print('✗ 种子文件里的 items 不是数组')
         return 2
     rows = []
     for it in items:
@@ -974,6 +1034,12 @@ def cmd_seed_raw(args):
     added, existed = insert_candidates(rows)
     print(f'✓ 历史种子候选：新增 {added}，已存在 {existed}（{args.date}）')
     print('   提醒：这些条目只登记为候选，仍要过 screen 硬筛 + accept 闸门才能发布。')
+    # 该日的 AIHOT 来源**无法从 API 回溯**，候选来自 repo 归档页 → 状态 archived（允许发布，但如实标出）
+    note = (payload.get('note') or '').strip()
+    detail = f'seed-raw 回填 {len(rows)} 条（API 无法回溯历史）'
+    if note:
+        detail += f'；{note}'
+    record_fetch_status(args.date, 'AIHOT', 'archived', detail)
     return 0
 
 
@@ -1515,12 +1581,12 @@ def main():
     ia.set_defaults(func=cmd_import_aihot)
 
     sc = sub.add_parser('screen', help='硬筛 + 去重预检：当天候选 → 值得人读的一小撮')
-    sc.add_argument('--date', help='Date in YYYY-MM-DD (default: today Beijing)')
+    sc.add_argument('--date', required=True)
     sc.add_argument('--json', help='把通过的候选写成 JSON（供编辑写 sum/why 用）')
     sc.add_argument('--verbose', action='store_true', help='同时打印被拦下的候选与原因')
     sc.set_defaults(func=cmd_screen)
     sr = sub.add_parser('seed-raw', help='把 repo 历史归档里的条目登记成候选（AIHOT 无法回溯时的唯一诚实来源）')
-    sr.add_argument('--date', help='Date in YYYY-MM-DD (default: today Beijing)')
+    sr.add_argument('--date', required=True)
     sr.add_argument('--file', required=True, help='历史条目 JSON')
     sr.set_defaults(func=cmd_seed_raw)
     li = sub.add_parser('list', help='列出当天候选')

@@ -469,6 +469,41 @@ GATE_UNRESOLVED_ROUND = re.compile(r'#\d+')
 GATE_CDATA = re.compile(r'<!\[CDATA\[', re.I)
 
 
+# 抓取完整性：允许发布的状态（其余一律拒绝）
+FETCH_STATUS_OK = ('complete', 'partial_allowed', 'archived')
+FETCH_SOURCES = ('IT桔子', 'AIHOT')
+
+
+def fetch_status_errors(date_str):
+    """抓取完整性检查 —— 返回 (errors, status_map)。
+
+    为什么要有这道闸门：**抓取失败（fetch rc=5）只靠操作者停手是不够的**，
+    2026-12-05 @Detong 验收指出：写一条 fetch_state.fetch_errors 再放一条合法 item，
+    build 照样 rc=0 写出三页。现在 build/post 都读「日期级抓取状态」：
+      · complete        该来源当天完整抓取成功（可能 0 条候选）
+      · partial_allowed 有端点失败，但操作者用 fetch --allow-partial 显式接受
+      · archived        该日无法从 API 回溯，候选由 repo 归档页回填（seed-raw）
+      · failed / unknown → **拒绝发布**
+    """
+    try:
+        conn = get_conn()
+        rows = conn.execute('SELECT source, status, detail FROM fetch_status WHERE date = ?',
+                            (date_str,)).fetchall()
+        conn.close()
+    except sqlite3.Error:
+        rows = []
+    st = {r[0]: (r[1], r[2] or '') for r in rows}
+    errs = []
+    for src in FETCH_SOURCES:
+        if src not in st:
+            errs.append(f'抓取状态缺失（{src} · unknown）：{date_str} 没有抓取记录 —— '
+                        f'先跑 pipeline.py fetch --date {date_str} 与 import-aihot')
+        elif st[src][0] not in FETCH_STATUS_OK:
+            errs.append(f'抓取未通过（{src} · {st[src][0]}）：{st[src][1][:100]} —— '
+                        f'不得发布；确要接受部分结果请重跑 fetch --allow-partial')
+    return errs, st
+
+
 def publish_gate(date_str):
     """返回 (errors, stats)。errors 非空 = 禁止 publish（不写任何文件）。
 
@@ -483,6 +518,9 @@ def publish_gate(date_str):
     errors = []
     c = get_conn().cursor()
     d = datetime.strptime(date_str, '%Y-%m-%d')
+    # ① 抓取完整性 —— 抓取失败/未知 → 拒绝发布（fail-closed 不只靠操作者停手）
+    fetch_errs, fetch_status = fetch_status_errors(date_str)
+    errors.extend(fetch_errs)
     lo = (d - timedelta(days=7)).strftime('%Y-%m-%d')
     hi = (d + timedelta(days=7)).strftime('%Y-%m-%d')
     try:
@@ -608,6 +646,7 @@ def publish_gate(date_str):
         'raw': raw, 'selected': selected, 'published': len(rows),
         'sources': srcs, 'cats': cats, 'scores': score_counts,
         'rejected': rejected, 'dup_blocked': dup_blocked, 'field_fail': field_fail,
+        'fetch_status': {k: v[0] for k, v in fetch_status.items()},
     }
     return errors, stats
 
@@ -631,6 +670,9 @@ def cmd_build(args):
         print(f"    板块 {dict(gate_stats['cats'])} · score {gate_stats['scores']}"
               f" · 已拒收 {gate_stats['rejected']}（其中去重拦截 {gate_stats['dup_blocked']}）"
               f" · 字段失败 {gate_stats['field_fail']}")
+        fs = gate_stats.get('fetch_status') or {}
+        if fs and set(fs.values()) != {'complete'}:
+            print(f"    ⚠️ 抓取状态 {fs}（非 complete 需在汇报里说明）")
     # Step 1: dry-run check first
     c = get_conn().cursor()
     rows_today = c.execute('SELECT COUNT(*) FROM items WHERE date = ?', (today,)).fetchone()[0]

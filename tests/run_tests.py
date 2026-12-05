@@ -82,8 +82,24 @@ class Fixture:
         r = run([PIPE, 'migrate'], self.env)
         assert r.returncode == 0, f'migrate 失败: {r.stdout}{r.stderr}'
 
+    def mark_fetched(self, date, source='IT桔子', status='complete', detail=''):
+        """记录日期级抓取状态（build/post 的闸门读它：failed/unknown 一律拒绝发布）。"""
+        conn = self.conn()
+        conn.execute("CREATE TABLE IF NOT EXISTS fetch_status ("
+                     "date TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL,"
+                     " detail TEXT, updated_at TEXT NOT NULL, PRIMARY KEY (date, source))")
+        conn.execute("INSERT OR REPLACE INTO fetch_status (date, source, status, detail, updated_at)"
+                     " VALUES (?,?,?,?,?)",
+                     (date, source, status, detail, '2026-01-01T00:00:00+00:00'))
+        conn.commit()
+        conn.close()
+
     def seed_item(self, date, title, url, why='推荐理由内容示例文本', score=80, cat='minority',
                   src='IT桔子', raw_id=None, sum_='摘要内容示例，长度足够通过字段闸门校验。'):
+        # 种条目的同时把该日两个来源的抓取状态标成 complete ——
+        # 真实流程里 fetch / import-aihot 会写这个状态，闸门据此决定能不能发布
+        self.mark_fetched(date, 'IT桔子')
+        self.mark_fetched(date, 'AIHOT')
         conn = self.conn()
         conn.execute(
             'INSERT INTO items (date, t, src, cat, regions, score, title, url, sum, why, ma_cap, tags, commit_sha, raw_id)'
@@ -703,6 +719,93 @@ def t20_redo_from_zero_raw_candidates(f):
     assert len(titles) == 1 and aihot_item['title'] in titles[0], f'应换成重做后的条目：{titles}'
 
 
+def t21_failed_fetch_blocks_publish(f):
+    """抓取失败（failed）→ build 与 post 必须非零退出且**零写入**；不得靠操作者停手。"""
+    f.migrate()
+    f.seed_raw('2026-12-05', '候选条目', 'https://example.com/a', status='selected')
+    f.seed_item('2026-12-05', '候选条目', 'https://example.com/a', raw_id=1)
+    f.mark_fetched('2026-12-05', 'IT桔子', 'failed', 'merger: HTTP 500')
+    before = (f.index.read_bytes(), (f.archive / 'index.html').read_bytes())
+    r = run([BUILD, 'build', '--date', '2026-12-05'], f.env)
+    assert r.returncode != 0, '抓取失败时 build 必须非零退出'
+    assert '抓取' in (r.stdout + r.stderr), f'报错应说明是抓取状态问题：{r.stdout}'
+    after = (f.index.read_bytes(), (f.archive / 'index.html').read_bytes())
+    assert before == after, '闸门不过时目标文件必须 byte-unchanged（零写入）'
+    assert not (f.archive / '2026-12-05.html').exists(), '闸门不过时不应生成当天归档'
+    r = run([BUILD, 'post', '--date', '2026-12-05'], f.env)
+    assert r.returncode != 0, '抓取失败时 post 也必须非零退出'
+    assert 'DealHOT' not in r.stdout, 'post 闸门不过时不得输出任何 post 正文'
+
+
+def t22_partial_allowed_fetch_can_publish(f):
+    """抓取有端点失败但操作者显式接受（partial_allowed）→ 允许发布，并在统计里标出来。"""
+    f.migrate()
+    f.seed_raw('2026-12-05', '候选条目', 'https://example.com/a', status='selected')
+    f.seed_item('2026-12-05', '候选条目', 'https://example.com/a', raw_id=1)
+    f.mark_fetched('2026-12-05', 'IT桔子', 'partial_allowed', 'merger: HTTP 500')
+    r = run([BUILD, 'build', '--date', '2026-12-05'], f.env)
+    assert r.returncode == 0, f'显式接受部分结果后应可发布：{r.stdout}{r.stderr}'
+    assert 'partial_allowed' in r.stdout, f'统计里应标出抓取状态：{r.stdout}'
+    assert (f.archive / '2026-12-05.html').exists(), '当天归档应生成'
+
+
+def t23_unknown_fetch_status_blocks_publish(f):
+    """完全没有抓取状态记录（unknown）→ 拒绝发布（不是「有就查、没有就放过」）。"""
+    f.migrate()
+    conn = f.conn()
+    conn.execute(
+        "INSERT INTO items (date, t, src, cat, regions, score, title, url, sum, why,"
+        " ma_cap, tags, commit_sha, raw_id) VALUES"
+        " ('2026-12-05','12月5日','IT桔子','minority','[\"中国\"]',88,'标题',"
+        "'https://example.com/a','摘要内容示例，长度足够通过字段闸门校验。',"
+        "'推荐理由内容示例文本','','[]','seed',NULL)")
+    conn.commit()
+    conn.close()
+    r = run([BUILD, 'build', '--date', '2026-12-05'], f.env)
+    assert r.returncode != 0, '没有抓取状态记录时必须拒绝发布'
+    assert 'unknown' in (r.stdout + r.stderr), f'报错应说明是 unknown：{r.stdout}'
+
+
+def t24_seed_raw_requires_date_and_items_key(f):
+    """seed-raw / screen 的 --date 必须是真参数：
+    - 不传 --date → argparse 非零退出（不再声称「默认今天」却 TypeError）
+    - seed 文件缺 items 键 → 非零退出（不再假成功）
+    - insert_candidates 只吞唯一键冲突：event_date=None 这类 NOT NULL 错误必须暴露"""
+    f.migrate()
+    r = run([PIPE, 'seed-raw', '--file', str(f.tmp / 'x.json')], f.env)
+    assert r.returncode != 0, 'seed-raw 不传 --date 应非零退出'
+    r = run([PIPE, 'screen'], f.env)
+    assert r.returncode != 0, 'screen 不传 --date 应非零退出'
+    bad = write_json(f.tmp / 'noitems.json', {'date': '2026-07-24'})
+    r = run([PIPE, 'seed-raw', '--date', '2026-07-24', '--file', bad], f.env)
+    assert r.returncode != 0, '种子文件缺 items 键应非零退出'
+    # insert_candidates 的吞错边界：唯一键冲突 → 当「已存在」；其他完整性错误 → 必须报错
+    snippet = (
+        "import sys; sys.path.insert(0, %r)\n"
+        "import pipeline\n"
+        "row = dict(source='AIHOT', source_id='x1', url='https://example.com/x',\n"
+        "           event_date=None, published_at='', title='标题', summary='摘要',\n"
+        "           category='产品', score=80, round_name='', amount='', parties='',\n"
+        "           content_hash='h1', event_hash='e1', subject='', raw_json='{}')\n"
+        "try:\n"
+        "    pipeline.insert_candidates([row])\n"
+        "    print('NO_ERROR')\n"
+        "except RuntimeError as e:\n"
+        "    print('RAISED')\n" % str(REPO / 'scripts'))
+    r = subprocess.run([sys.executable, '-c', snippet], env=f.env,
+                       capture_output=True, text=True)
+    assert 'RAISED' in r.stdout, f'event_date=None 这类完整性错误必须报错，不能假成功：{r.stdout}{r.stderr}'
+    snippet2 = snippet.replace("event_date=None", "event_date='2026-07-24'")
+    r2 = subprocess.run([sys.executable, '-c', snippet2], env=f.env,
+                        capture_output=True, text=True)
+    assert 'NO_ERROR' in r2.stdout, f'正常写入不应报错：{r2.stdout}{r2.stderr}'
+    # 同一行再插一次 → 唯一键冲突 → 当「已存在」，不报错
+    r3 = subprocess.run([sys.executable, '-c', snippet2], env=f.env,
+                        capture_output=True, text=True)
+    assert 'NO_ERROR' in r3.stdout, f'唯一键冲突应被当「已存在」吞掉：{r3.stdout}{r3.stderr}'
+
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -726,6 +829,10 @@ TESTS = [
     ('回归：反样本必被拦下', t18_regression_negative_samples),
     ('回归：重做样稿零错误', t19_regression_redo_samples_pass),
     ('零 raw_candidates 库的重做路径', t20_redo_from_zero_raw_candidates),
+    ('抓取失败阻塞发布', t21_failed_fetch_blocks_publish),
+    ('显式接受部分结果可发布', t22_partial_allowed_fetch_can_publish),
+    ('抓取状态 unknown 阻塞发布', t23_unknown_fetch_status_blocks_publish),
+    ('seed-raw/screen 的 date 必填与完整性错误', t24_seed_raw_requires_date_and_items_key),
 ]
 
 
