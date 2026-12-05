@@ -134,35 +134,57 @@ def parse_response(text, now_bj=None):
     return _parse(text, now_bj or datetime.now(BJ))
 
 
-def fetch(hours: int = 48, limit: int = 30, mode: str = 'all') -> list:
+def fetch(hours: int = 24, limit: int = 30, mode: str = 'both') -> list:
+    """拉 AIHOT 候选。
+
+    **mode 要两个都拉**（实测 2026-12-05）：
+      · `mode=all`      = 按时间倒序的最新 30 条 → **偏当天**（当时 30 条里 26 条是 12/05）
+      · `mode=selected` = 编辑精选 30 条 → **跨天更宽**（当时覆盖 12/03→12/05，12/04 有 14 条）
+      · 只拉 all → 补历史某天时候选池薄到 4 条；只拉 selected → 当天条目漏
+    两者合并后按 id 去重，再按 hours 收窄（默认 24h = 日常日报窗口）。
+
+    limit 上限 30（>30 报 `limit must be an integer from 1 to 30`）；
+    `mode=hot` / `mode=latest` 返回 0 条，别用。
+    """
+    modes = ['selected', 'all'] if mode == 'both' else [mode]
     window = '24h' if hours <= 24 else '7d'
-    url = f'{API}?window={window}&limit={limit}&mode={mode}'
-    # --fail-with-body：HTTP 4xx/5xx 直接让 curl 失败，同时保留响应体（便于报错时说明原因）
-    proc = subprocess.run(['curl', '-sL', '--fail-with-body', '--compressed',
-                           '-H', f'User-Agent: {UA}', url],
-                          capture_output=True, text=True, timeout=60)
-    if proc.returncode != 0:
-        raise RuntimeError(f'curl failed rc={proc.returncode}: {proc.stdout[:200] or proc.stderr[:200]}')
-    now = datetime.now(BJ)
-    items = parse_response(proc.stdout, now)
-    cutoff = now - timedelta(hours=hours)
-    return [i for i in items if i['published_dt'] >= cutoff]
+    merged = {}
+    for m in modes:
+        url = f'{API}?window={window}&limit={limit}&mode={m}'
+        # --fail-with-body：HTTP 4xx/5xx 直接让 curl 失败，同时保留响应体（便于报错时说明原因）
+        proc = subprocess.run(['curl', '-sL', '--fail-with-body', '--compressed',
+                               '-H', f'User-Agent: {UA}', url],
+                              capture_output=True, text=True, timeout=60)
+        if proc.returncode != 0:
+            raise RuntimeError(f'curl failed rc={proc.returncode} (mode={m}): '
+                               f'{proc.stdout[:200] or proc.stderr[:200]}')
+        now = datetime.now(BJ)
+        items = parse_response(proc.stdout, now)
+        for it in items:
+            merged.setdefault(it['id'], it)
+    cutoff = datetime.now(BJ) - timedelta(hours=hours)
+    return sorted((i for i in merged.values() if i['published_dt'] >= cutoff),
+                  key=lambda x: x['published_dt'], reverse=True)
 
 
 if __name__ == '__main__':
     args = sys.argv[1:]
-    hours = int(args[0]) if args and not args[0].startswith('-') else 48
+    hours = int(args[0]) if args and not args[0].startswith('-') else 24
+    mode = 'both'
+    for a in args:
+        if a.startswith('--mode='):
+            mode = a.split('=', 1)[1]
     if '--json' in args:
         out = []
-        for it in fetch(hours=hours):
+        for it in fetch(hours=hours, mode=mode):
             out.append({'id': it['id'], 'title': it['title'], 'summary': it['summary'],
                         'source': it['source'], 'url': it['url'], 'aihot_url': it['aihot_url'],
                         'publishedAt': it['publishedAt'], 'category': it['category'],
                         'score': it['score']})
         print(json.dumps(out, ensure_ascii=False, indent=2))
         sys.exit(0)
-    items = fetch(hours=hours)
-    print(f'items within {hours}h: {len(items)}')
+    items = fetch(hours=hours, mode=mode)
+    print(f'items within {hours}h (mode={mode}): {len(items)}')
     for n, it in enumerate(items, 1):
         print(f"{n:2d}. [{it['published_at']}] {it['source'][:24]:24} | {it['category'][:8]:8} | {it['title'][:62]}")
         print(f"     {it['url'][:96]}")

@@ -142,6 +142,13 @@ def itjuzi_token():
 
 
 def itjuzi_get(token, path, params):
+    """调 IT桔子 API。**任何异常都当成错误返回**（绝不把错误当成「今天没数据」）。
+
+    实测（2026-12-05）：
+      · code=1000 才是成功；code=1001 = Invalid Parameter（例如 date_start == date_end）
+      · 旧实现直接 `payload.get('data') or []` → code=1001 的错误响应被静默变成「0 条」，
+        看起来像「那天没有交易」，实际是请求写错了。
+    """
     url = f'{API_BASE}/{path}?' + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={'AUTHORIZATION': f'Bearer {token}'})
     try:
@@ -154,7 +161,13 @@ def itjuzi_get(token, path, params):
         payload = json.loads(raw)
     except Exception as e:
         return None, f'{path}: JSON 解析失败 {e}'
-    return payload.get('data') or [], None
+    code = payload.get('code')
+    if code != 1000:
+        return None, f'{path}: API code={code} info={payload.get("info")}'
+    data = payload.get('data')
+    if not isinstance(data, list):
+        return None, f'{path}: data 不是数组（{type(data).__name__}）'
+    return data, None
 
 
 def names_of(value):
@@ -253,6 +266,37 @@ def cmd_migrate(args):
     c.execute('CREATE INDEX IF NOT EXISTS idx_raw_event_hash ON raw_candidates(event_hash)')
     c.execute('CREATE INDEX IF NOT EXISTS idx_raw_subject ON raw_candidates(subject)')
     cols = {r[1] for r in c.execute('PRAGMA table_info(items)')}
+    if not cols:
+        # 全新 DB：先建 items 表再迁 raw_candidates（测试用空库也能跑通）
+        c.execute('''
+            CREATE TABLE items (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              date TEXT NOT NULL,
+              t TEXT NOT NULL,
+              src TEXT NOT NULL,
+              cat TEXT NOT NULL,
+              regions TEXT NOT NULL,
+              score INTEGER NOT NULL,
+              title TEXT NOT NULL,
+              url TEXT,
+              sum TEXT,
+              ma_cap TEXT,
+              tags TEXT,
+              commit_sha TEXT,
+              why TEXT,
+              UNIQUE(date, src, title)
+            )
+        ''')
+        for idx, ddl in (('idx_date', 'CREATE INDEX IF NOT EXISTS idx_date ON items(date)'),
+                         ('idx_src', 'CREATE INDEX IF NOT EXISTS idx_src ON items(src)'),
+                         ('idx_cat', 'CREATE INDEX IF NOT EXISTS idx_cat ON items(cat)'),
+                         ('idx_date_score', 'CREATE INDEX IF NOT EXISTS idx_date_score ON items(date, score DESC)')):
+            c.execute(ddl)
+        print('items: 新建表（空库）')
+        cols = {r[1] for r in c.execute('PRAGMA table_info(items)')}
+    if 'why' not in cols:
+        c.execute('ALTER TABLE items ADD COLUMN why TEXT')
+        print('items: 新增列 why')
     if 'raw_id' not in cols:
         c.execute('ALTER TABLE items ADD COLUMN raw_id INTEGER')
         print('items: 新增列 raw_id')
@@ -263,22 +307,32 @@ def cmd_migrate(args):
 
 
 # ---------------------------------------------------------------- fetch
-def fetch_window(token, path, date_pattern, d_from, d_to):
-    """取一个日期窗口。API 单日区间返回 0 条，所以窗口至少 2 天；再按事件日过滤。"""
-    rows, err = itjuzi_get(token, path, {
-        'date_pattern': date_pattern, 'date_start': d_from, 'date_end': d_to,
-        'limit': 100, 'order': 1, 'order_rules': 1,
-    })
-    if err:
-        return [], err
-    out = list(rows)
-    rows2, err2 = itjuzi_get(token, path, {
-        'date_pattern': date_pattern, 'date_start': d_from, 'date_end': d_to,
-        'limit': 100, 'order': 2, 'order_rules': 1,
-    })
-    if not err2 and rows2:
-        out.extend(rows2)
-    return out, None
+def fetch_window(token, path, date_pattern, d_from, d_to, orders=(1, 2)):
+    """取一个日期窗口。
+
+    实测（2026-12-05）：
+      · `date_start == date_end` → API code=1001 Invalid Parameter（**不是** 0 条）
+      · `date_end` 是**排他**的：[D, D+1) 只返回 D 披露的数据
+      · `date_pattern=1` 按**披露时间**(create_time) 过滤 —— 唯一可靠的硬过滤
+      · `date_pattern=2` 按**事件发生日**排序/过滤，能补上事件日==D 但披露时间在窗口外的老单
+      · `date_pattern=3` 语义不稳（宽窗口直接返回 0 条），且 merger 端点用它会 HTTP 500 → 不用
+      · `offset` 参数**无效**（offset=0 与 offset=10 返回同一批）；单次上限 limit=100
+      · **快讯端点不接受 order=2**（code=1001）→ orders 要按端点区分
+    第一遍 order=1 失败 = 硬错误；后续补充遍失败 = 警告（端点本身成功，只是少了一个切片）。
+    """
+    out, warns = [], []
+    for order in orders:
+        rows, err = itjuzi_get(token, path, {
+            'date_pattern': date_pattern, 'date_start': d_from, 'date_end': d_to,
+            'limit': 100, 'order': order, 'order_rules': 1,
+        })
+        if err:
+            if order == orders[0]:
+                return [], err, warns
+            warns.append(f'{path}[order={order}] {err}')
+            continue
+        out.extend(rows)
+    return out, None, warns
 
 
 def normalize_itjuzi(kind, row, target_date):
@@ -386,25 +440,33 @@ def cmd_fetch(args):
         return 0
     target = args.date
     d0 = datetime.strptime(target, '%Y-%m-%d')
-    windows = [
-        ((d0 - timedelta(days=1)).strftime('%Y-%m-%d'), d0.strftime('%Y-%m-%d')),
-        (d0.strftime('%Y-%m-%d'), (d0 + timedelta(days=1)).strftime('%Y-%m-%d')),
-    ]
+    d_prev = (d0 - timedelta(days=1)).strftime('%Y-%m-%d')
+    d_next = (d0 + timedelta(days=1)).strftime('%Y-%m-%d')
+    # dp1（按披露时间，硬过滤）看前一天的披露 + 当天的披露；dp2（按事件发生日）看 ±1 天，
+    # 补上「事件日==D 但披露时间落在窗口外」的老单。dp3 不用（语义不稳 + merger 端点 500）。
+    windows_dp1 = [(d_prev, target), (target, d_next)]
+    windows_dp2 = [(d_prev, d_next)]
     endpoints = [
-        ('investevent', 'investevent/get_investevent_list_v2', 3),
-        ('acquisition', 'merger/get_acquisition_list_v2', 3),
-        ('merger', 'merger/get_merger_list_v2', 3),
-        ('news', 'news/get_spider_news_list_v2', 1),
+        # (kind, path, date_patterns, orders) —— 快讯端点只接受 order=1
+        ('investevent', 'investevent/get_investevent_list_v2', (1, 2), (1, 2)),
+        ('acquisition', 'merger/get_acquisition_list_v2', (1, 2), (1, 2)),
+        ('merger', 'merger/get_merger_list_v2', (1, 2), (1, 2)),
+        ('news', 'news/get_spider_news_list_v2', (1,), (1,)),
     ]
-    all_rows, errors = [], []
-    for kind, path, pattern in endpoints:
+    all_rows, errors, warnings = [], [], []
+    for kind, path, patterns, orders in endpoints:
         got = []
-        for w_from, w_to in windows:
-            rows, err = fetch_window(token, path, pattern, w_from, w_to)
-            if err:
-                errors.append(err)
+        for pattern in patterns:
+            wins = windows_dp1 if pattern == 1 else windows_dp2
+            for w_from, w_to in wins:
+                rows, err, warns = fetch_window(token, path, pattern, w_from, w_to, orders)
+                warnings.extend(warns)
+                if err:
+                    errors.append(err)
+                    break
+                got.extend(rows)
+            if errors:
                 break
-            got.extend(rows)
         seen = set()
         n_raw = len(got)
         for row in got:
@@ -416,9 +478,13 @@ def cmd_fetch(args):
                 continue
             seen.add(key)
             all_rows.append(norm)
-        print(f'  {kind:11s} 原始 {n_raw:4d} 条 → 当日去重后 {len(seen):3d} 条')
+        print(f'  {kind:11s} 原始 {n_raw:4d} 条 → 事件日=={target} 且去重后 {len(seen):3d} 条')
     added, existed = insert_candidates(all_rows)
     print(f'\n✓ raw_candidates 新增 {added}，已存在 {existed}（DB: {DB_PATH}）')
+    if warnings:
+        print('⚠️ 补充切片告警（端点本身成功，只少了一个 order 切片）：')
+        for w in sorted(set(warnings)):
+            print('   ', w)
     failed = sorted(set(errors))
     if failed:
         print('✗ 抓取不完整（端点异常）：')
