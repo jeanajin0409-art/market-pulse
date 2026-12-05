@@ -603,23 +603,48 @@ def cmd_import_aihot(args):
     fetch_status_start(args.date, 'AIHOT')
     try:
         return _cmd_import_aihot(args)
+    except ValueError as e:
+        # schema 不合规（错误对象 / 缺 publishedAt …）→ 整批拒绝，0 条新增
+        record_fetch_status(args.date, 'AIHOT', 'failed', f'输入不合规：{e}')
+        print(f'✗ import-aihot 输入不合规（0 条新增）：{e}')
+        return 2
     except Exception as e:
         record_fetch_status(args.date, 'AIHOT', 'failed', f'import 异常：{e}')
         print(f'✗ import-aihot 失败：{e}')
-        raise
+        return 5
 
 
 def _cmd_import_aihot(args):
-    data = json.loads(Path(args.file).read_text())
-    if isinstance(data, dict):
-        data = data.get('items') or []
+    payload = json.loads(Path(args.file).read_text())
+    # 严格 schema：顶层只能是数组，或**显式含 items 数组**的对象。
+    # （`{"error": "rate limited"}` 这种错误对象必须报错，不能当成「今天 0 条」）
+    if isinstance(payload, dict):
+        if 'items' not in payload:
+            raise ValueError('顶层对象必须含 items 数组（收到的是：%s）'
+                             % ', '.join(list(payload)[:5]))
+        data = payload['items']
+    elif isinstance(payload, list):
+        data = payload
+    else:
+        raise ValueError('顶层必须是数组，或含 items 数组的对象')
+    if not isinstance(data, list):
+        raise ValueError('items 必须是数组')
     rows = []
+    bad = []
     for it in data:
+        if not isinstance(it, dict):
+            bad.append(('条目不是对象', str(it)[:30]))
+            continue
         title = (it.get('title') or '').strip()
         if not title:
+            bad.append(('缺 title', str(it)[:30]))
             continue
-        pub = it.get('publishedAt') or ''
-        event_date = utc_to_bj_date(pub) or args.date
+        pub = (it.get('publishedAt') or '').strip()
+        # **不得用运行日期顶替**：publishedAt 缺/不可解析 = 这条没有真实事件日期，整批拒
+        event_date = utc_to_bj_date(pub)
+        if not pub or not event_date:
+            bad.append(('缺/不可解析 publishedAt', title[:30]))
+            continue
         url = it.get('url') or ''
         rows.append({
             'source': 'AIHOT',
@@ -639,6 +664,8 @@ def _cmd_import_aihot(args):
             'subject': (it.get('category') or '').strip(),
             'raw_json': json.dumps(it, ensure_ascii=False),
         })
+    if bad:
+        raise ValueError(f'{len(bad)} 条不合格（整批拒绝，0 条新增）：{bad[:5]}')
     added, existed = insert_candidates(rows)
     print(f'✓ AIHOT 候选新增 {added}，已存在 {existed}（事件日期按北京时间 UTC+8 计算）')
     # 抓取成功（哪怕 0 条候选）→ 该日 AIHOT 来源是完整的
@@ -1037,22 +1064,31 @@ def cmd_seed_raw(args):
     fetch_status_start(args.date, 'AIHOT')
     try:
         return _cmd_seed_raw(args)
+    except ValueError as e:
+        record_fetch_status(args.date, 'AIHOT', 'failed', f'输入不合规：{e}')
+        print(f'✗ seed-raw 输入不合规（0 条新增）：{e}')
+        return 2
     except Exception as e:
         record_fetch_status(args.date, 'AIHOT', 'failed', f'seed-raw 异常：{e}')
         print(f'✗ seed-raw 失败：{e}')
-        raise
+        return 5
 
 
 def _cmd_seed_raw(args):
     payload = json.loads(Path(args.file).read_text())
     if not isinstance(payload, dict) or 'items' not in payload:
-        print('✗ 种子文件需要 {"date": "...", "items": [...]}（items 可以是空数组，'
-              '表示「该日该来源确实没有候选」）')
-        return 2
+        raise ValueError('种子文件需要 {"date": "...", "items": [...]}（items 可以是空数组，'
+                         '表示「该日该来源确实没有候选」）')
     items = payload.get('items')
     if not isinstance(items, list):
-        print('✗ 种子文件里的 items 不是数组')
-        return 2
+        raise ValueError('种子文件里的 items 不是数组')
+    # **payload.date 必须逐字等于 --date** —— 否则会把别的日期的条目改记成这一天
+    payload_date = (payload.get('date') or '').strip()
+    if not re.match(r'^\d{4}-\d{2}-\d{2}$', payload_date):
+        raise ValueError(f'种子文件缺 ISO 日期或格式不对：date={payload_date!r}')
+    if payload_date != args.date:
+        raise ValueError(f'种子文件的 date（{payload_date}）与 --date（{args.date}）不一致 —— '
+                         f'不允许把别的日期的条目记到这一天')
     rows = []
     for it in items:
         title = (it.get('title') or '').strip()

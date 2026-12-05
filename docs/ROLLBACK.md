@@ -55,7 +55,7 @@ merge 之后、迁库之前没有再跑一次新分支的回归）：
 ```bash
 # ① 在**分支**上先跑回归（此时还没动 main，也没动生产库）
 git checkout fix/dealhot-raw-candidates-pipeline && git pull --ff-only origin fix/dealhot-raw-candidates-pipeline
-python3 tests/run_tests.py                  # 分支回归（31 类场景）—— 不过就不往下走
+python3 tests/run_tests.py                  # 分支回归（34 类场景）—— 不过就不往下走
 
 # ② merge 冲突自检（merge-tree 里不应有冲突标记）
 git checkout main && git pull --ff-only origin main
@@ -66,7 +66,7 @@ git merge-tree $(git merge-base main origin/fix/dealhot-raw-candidates-pipeline)
 # ③ 记回滚点 → merge → **merge 之后再跑一次全量回归**
 git rev-parse HEAD > /tmp/dealhot_cutover_rollback_point.txt   # 回滚点
 git merge --no-ff fix/dealhot-raw-candidates-pipeline
-python3 tests/run_tests.py                  # ← merge 后的 31 项必须再过一遍（合并可能带进冲突/覆盖）
+python3 tests/run_tests.py                  # ← merge 后的 34 项必须再过一遍（合并可能带进冲突/覆盖）
 
 # ④ 备份生产库 → migrate（此时**还没**动生产数据）
 cp dealhot.db "dealhot.db.bak.pre-cutover.$(date +%Y%m%d-%H%M%S)"
@@ -134,8 +134,16 @@ done
 **A（推荐）—— 在下一个**还没发布**的日期，手工完整跑一次新日常链路，成功后再切 reminder**
 
 ```bash
-# 选一个尚未发布的日子（还没被旧链路发过的那一天），手工跑一遍完整的新链路：
-D=$(date -v+1d +%Y-%m-%d)          # macOS；Linux 用 date -d tomorrow +%F
+# ① D 必须**人工指定**，而且是**北京时区日历上的那天**：
+#    ⚠️ 不要用 `date -v+1d` 之类去猜 —— 那是本机 PST 的日历，不是北京日历；
+#       而且**未来日期源站还没披露**，fetch 只会得到 0 条，端到端根本验证不了。
+D=2026-12-06                        # ← 人工指定
+TZ=Asia/Shanghai date -j "$D"        # 核一下：周几、是否已过去
+python3 -c "import sqlite3;print('DB 该日 items:', sqlite3.connect('dealhot.db').execute(\"select count(*) from items where date='$D'\").fetchone()[0])"
+#   → 必须是 0（该日还没被旧链路发布过）；不为 0 就换一天
+
+# ② 跑的时候选「该日候选已经攒够」的时机（例如当天晚些时候）：
+#    刚过 08:10 时当天候选很少，24h 窗口里可能只有几条，验证不出东西。
 python3 scripts/pipeline.py fetch --date $D
 python3 fetch_aihot.py 24 --mode=both --json > /tmp/aihot.json
 python3 scripts/pipeline.py import-aihot --date $D --file /tmp/aihot.json
@@ -206,7 +214,7 @@ raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> 
 
 ## 4. 切前检查清单（每项都要实测跑一遍）
 
-- [ ] `python3 tests/run_tests.py` → **31/31 passed**（分支上跑一次，merge 后再跑一次）
+- [ ] `python3 tests/run_tests.py` → **34/34 passed**（分支上跑一次，merge 后再跑一次）
 - [ ] `python3 scripts/pipeline.py migrate` 跑两次，结果一致（幂等）
 - [ ] `fetch` 之后 `items` 行数**不变**（只进 raw_candidates）
 - [ ] `accept` 前后 `items` 行数差 = 精选条数；一条不合格时**整批 0 条落库**且退出码非 0

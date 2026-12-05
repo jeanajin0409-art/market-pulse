@@ -909,6 +909,76 @@ def t29_stats_report_date_level_status(f):
 
 
 
+def t30_import_aihot_rejects_bad_payloads(f):
+    """import-aihot 的输入层必须 fail-closed：
+    - 顶层是错误对象（{"error": "rate limited"}）→ 拒绝，不能当成「今天 0 条」
+    - 条目缺 publishedAt → 拒绝，**不得用运行日期顶替**（那条就没有真实事件日期）
+    - 任一条坏 → 整批非零、0 条新增、状态 failed（旧的 complete 立刻失效）"""
+    f.migrate()
+    day = '2026-12-05'
+    # 先成功一次，让 AIHOT 状态是 complete
+    good = write_json(f.tmp / 'good.json', {'items': [
+        {'id': 'a1', 'title': '标题一', 'summary': '摘要', 'source': '测试',
+         'url': 'https://example.com/a', 'publishedAt': '2026-12-05T01:00:00Z',
+         'category': '产品', 'score': 80}]})
+    r = run([PIPE, 'import-aihot', '--date', day, '--file', good], f.env)
+    assert r.returncode == 0, f'第一次应成功：{r.stdout}{r.stderr}'
+    # 顶层错误对象
+    err = write_json(f.tmp / 'err.json', {'error': 'rate limited'})
+    r = run([PIPE, 'import-aihot', '--date', day, '--file', err], f.env)
+    assert r.returncode != 0, '错误对象必须非零退出'
+    assert 'items' in (r.stdout + r.stderr), f'报错应说明顶层要有 items：{r.stdout}'
+    # 缺 publishedAt
+    notime = write_json(f.tmp / 'notime.json', [
+        {'id': 'a2', 'title': '缺时间的条目', 'summary': '摘要', 'source': '测试',
+         'url': 'https://example.com/b', 'category': '产品', 'score': 80}])
+    r = run([PIPE, 'import-aihot', '--date', day, '--file', notime], f.env)
+    assert r.returncode != 0, '缺 publishedAt 必须非零退出'
+    assert 'publishedAt' in (r.stdout + r.stderr), f'报错应点名 publishedAt：{r.stdout}'
+    # 状态必须已失效，且没有新增候选
+    conn = f.conn()
+    st = conn.execute("SELECT status FROM fetch_status WHERE date=? AND source='AIHOT'", (day,)).fetchone()
+    n = conn.execute("SELECT COUNT(*) FROM raw_candidates WHERE source='AIHOT' AND event_date=?", (day,)).fetchone()[0]
+    conn.close()
+    assert st and st[0] == 'failed', f'失败后状态应是 failed：{st}'
+    assert n == 1, f'坏批次不得写入新候选（应仍是 1 条）：{n}'
+
+
+def t31_seed_raw_checks_payload_date(f):
+    """seed-raw 必须核对 payload.date 与 --date 逐字相等：
+    否则会把别的日期的条目改记成这一天（@Detong 2026-12-05）。"""
+    f.migrate()
+    p = write_json(f.tmp / 'seed.json', {
+        'date': '2026-07-24',
+        'items': [{'source': 'AIHOT', 'source_id': 'x1', 'title': '标题',
+                   'url': 'https://example.com/x', 'summary': '摘要',
+                   'category': '产品', 'score': 80}]})
+    r = run([PIPE, 'seed-raw', '--date', '2026-07-25', '--file', p], f.env)
+    assert r.returncode != 0, '日期不一致必须非零退出'
+    conn = f.conn()
+    n = conn.execute("SELECT COUNT(*) FROM raw_candidates WHERE event_date='2026-07-25'").fetchone()[0]
+    st = conn.execute("SELECT status FROM fetch_status WHERE date='2026-07-25' AND source='AIHOT'").fetchone()
+    conn.close()
+    assert n == 0, f'日期不符时不得写入候选：{n}'
+    assert st and st[0] == 'failed', f'状态应是 failed：{st}'
+    # 日期一致时正常写入
+    r = run([PIPE, 'seed-raw', '--date', '2026-07-24', '--file', p], f.env)
+    assert r.returncode == 0, f'日期一致应成功：{r.stdout}{r.stderr}'
+
+
+def t32_seed_raw_empty_items_is_explicit_declaration(f):
+    """空 items 是「该日该来源确实没有候选」的**显式声明** → 允许，但状态记 archived。"""
+    f.migrate()
+    p = write_json(f.tmp / 'empty.json', {'date': '2026-07-26', 'note': '该日无单条候选', 'items': []})
+    r = run([PIPE, 'seed-raw', '--date', '2026-07-26', '--file', p], f.env)
+    assert r.returncode == 0, f'空 items 应允许：{r.stdout}{r.stderr}'
+    conn = f.conn()
+    st = conn.execute("SELECT status, detail FROM fetch_status WHERE date='2026-07-26' AND source='AIHOT'").fetchone()
+    conn.close()
+    assert st and st[0] == 'archived', f'空声明的状态应是 archived：{st}'
+
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -941,6 +1011,9 @@ TESTS = [
     ('token 失败不算 partial', t27_token_failure_is_never_partial),
     ('running 状态阻塞发布', t28_running_status_blocks_publish),
     ('stats 报告当日抓取状态', t29_stats_report_date_level_status),
+    ('import-aihot 输入层 fail-closed', t30_import_aihot_rejects_bad_payloads),
+    ('seed-raw 核对 payload.date', t31_seed_raw_checks_payload_date),
+    ('seed-raw 空 items 是显式声明', t32_seed_raw_empty_items_is_explicit_declaration),
 ]
 
 
