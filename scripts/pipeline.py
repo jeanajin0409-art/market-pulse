@@ -497,7 +497,13 @@ def cmd_fetch(args):
         record_fetch_status(args.date, 'IT桔子', 'failed', f'抓取异常：{e}')
         print(f'✗ 抓取异常：{e}')
         raise
-    added, existed = insert_candidates(all_rows)
+    try:
+        added, existed = insert_candidates(all_rows)
+    except Exception as e:
+        # 写入 raw_candidates 失败（不是唯一键冲突）→ 同样是 failed，不能停在 running
+        record_fetch_status(args.date, 'IT桔子', 'failed', f'写入候选失败：{e}')
+        print(f'✗ 写入候选失败：{e}')
+        raise
     print(f'\n✓ raw_candidates 新增 {added}，已存在 {existed}（DB: {DB_PATH}）')
     if warnings:
         print('⚠️ 补充切片告警（端点本身成功，只少了一个 order 切片）：')
