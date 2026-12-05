@@ -653,8 +653,9 @@ def t18_regression_negative_samples(f):
 
 
 def t19_regression_redo_samples_pass(f):
-    """重做后的四天样稿（samples/*.json）必须一条都不报字段闸门错误。"""
-    for day in ('2026-07-24', '2026-07-25', '2026-07-26', '2026-07-27'):
+    """重做后的四天样稿 + 最新日期样稿（samples/*.json）必须一条都不报字段闸门错误。"""
+    for day in ('2026-07-24', '2026-07-25', '2026-07-26', '2026-07-27',
+                '2026-12-04', '2026-12-05'):
         payload = json.loads((REPO / 'samples' / f'{day}.json').read_text())
         errs = field_gate_errors(payload['items'])
         assert not errs, f'重做后的 {day} 仍报 {len(errs)} 处：{errs[:5]}'

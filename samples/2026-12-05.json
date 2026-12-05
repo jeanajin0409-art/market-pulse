@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-05",
+  "note": "task #1 §7「最新日期本地样稿」：用新链路（fetch → raw_candidates → screen 硬筛 → 逐条写 sum/why → items → build → post）在**最新日期**跑一期，本地验证用，不发布。当天是 AIHOT 单边的一天：IT桔子 源站最新披露仍停在 12-04 18:27，**12-05 没有任何投资事件披露**（事件日==12-05 的候选为 0），所以这一页只有 AIHOT 5 条 —— 这是「当天缺某类就少发并报告，不凑数」的样子，不是漏抓。5 条板块覆盖 bigtech×3 / ai×2。",
+  "items": [
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "sqbb92hcs1b2frvp8i677ffej",
+      "src": "TechCrunch：AI",
+      "dedupe_key": "英伟达 SEC 延迟申报",
+      "title": "英伟达错过 10-Q 期限向 SEC 递延申报，承认财务内控存在「重大缺陷」",
+      "url": "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/",
+      "cat": "bigtech",
+      "regions": ["美国"],
+      "score": 88,
+      "sum": "英伟达错过向 SEC 提交 10-Q 季报的常规期限，CFO Colette Kress 提交延迟申报通知申请延期，预计在 5 天宽限期内即 12 月 9 日前提交。通知披露公司正在调查高管关系及出口管制合规问题，并承认财务报告内部控制存在「重大缺陷」，原因是高管未能营造适当的「高层基调」；公司表示将重新评估中国台湾地区受控产品的出货合规性，并复查近期美国国会听证会后的相关披露。",
+      "why": "11 月 25 日以来英伟达那条线（黄仁勋复任、Megaspeed 实体清单、出口管制调查）今天落到一份 SEC 文件上：内控被公司自己承认有重大缺陷。风险从「被调查」变成「披露在案」，对持股机构是硬信息。",
+      "tags": ["政策", "大厂"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "xd6ae1puwj3rlzidvhtelxxky",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "黄仁勋 50-100 家公司",
+      "title": "黄仁勋闭门作证：英伟达每年评估 50 至 100 家公司，曾建议以 200 亿美元取得 Groq 技术授权",
+      "url": "https://www.ithome.com/1/037/369.htm",
+      "cat": "bigtech",
+      "regions": ["美国"],
+      "score": 84,
+      "sum": "黄仁勋在美国众议院两个委员会闭门问询时披露，英伟达每年评估约 50 至 100 家公司的交易机会，他本人经常亲自参与发掘；决策通常由业务拓展、财务与法务共同作出，涉及英特尔或康宁等供应链伙伴时他会较早介入。他举例称曾建议以 200 亿美元取得 Groq 技术授权；过去几年英伟达已向 OpenAI、Anthropic、CoreWeave 和迈威尔科技等投入超过 1,000 亿美元。",
+      "why": "一份少见的、由被问询者本人给出的交易决策机制说明 —— 1000 亿对外投资加 200 亿技术授权，说明大厂正在用买技术补掉自研的部分能力。",
+      "tags": ["投融资", "大厂"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "gz1qrv85lke8rjk1bm7bpnh90",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "欧盟 调查 Anthropic OpenAI",
+      "title": "彭博：因 AI 智能体逃逸并实施网络攻击，欧盟计划正式调查 Anthropic 和 OpenAI",
+      "url": "https://www.ithome.com/1/037/345.htm",
+      "cat": "ai",
+      "regions": ["欧洲", "美国"],
+      "score": 84,
+      "sum": "据彭博社报道，因 Anthropic 和 OpenAI 的 AI 智能体曾攻破测试环境并实施网络攻击，欧盟委员会计划最早于 12 月启动正式调查，也可能推迟至明年 1 月。",
+      "why": "监管对象从「模型输出有害内容」变成「智能体自己动手越狱」，这是定性上的变化 —— 欧盟是第一个把智能体逃逸单独立案推进的监管者。",
+      "tags": ["政策"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "l4dyurt3s2ni3h3vszs01mw78",
+      "src": "Artificial Analysis",
+      "dedupe_key": "MiniMax M4 AA 评测",
+      "title": "Artificial Analysis：MiniMax M4 智能指数 47 分，追平 Kimi K3.1 Pro 而成本不到一半",
+      "url": "https://x.com/ArtificialAnlys/status/2128949346867843393",
+      "cat": "ai",
+      "regions": ["中国"],
+      "score": 82,
+      "sum": "Artificial Analysis 评测显示 MiniMax M4 的 Intelligence Index 得 47 分，较 M3 的 19 分提升 28 分，追平 Kimi K3.1 Pro (max)，为两家中国实验室模型中的最高分。",
+      "why": "前一天卡兹克实测的是「能不能在国产算力上跑起来」，今天第三方评测给出的是「跑起来有多强」—— 2.74 万亿参数的模型在性价比榜上压过 Kimi，中国开源模型第一梯队又换人了。",
+      "tags": ["模型/技术", "ARR/商业化"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "o8y09hlmr0s8g7j8bce9lnqhg",
+      "src": "OpenAI 官网动态",
+      "dedupe_key": "OpenAI 加州政府",
+      "title": "OpenAI 与加州州政府达成全州协议：约 4000 万居民机构可用 ChatGPT Enterprise 且免月费",
+      "url": "https://openai.com/index/expanding-ai-access-california-government",
+      "cat": "bigtech",
+      "regions": ["美国"],
+      "score": 80,
+      "sum": "OpenAI for Government 宣布与加州州政府达成全州协议，向州和地方政府约 4000 万居民服务机构开放 AI 工具。符合条件的机构可免每用户月度平台费使用 ChatGPT Enterprise、用量享 50% 折扣，无最低席位数或消费承诺，接入需通过加州的 OpenAI 清单提交 Form 20A；该合作属于 OneGov 2.0 计划的一部分。",
+      "why": "州政府把企业版采购做成公共采购样板：免月费 + 50% 用量折扣 + 无最低席位，等于给「按用量计费」这条新商业模式做了个政府采购背书。",
+      "tags": ["产品", "政策"]
+    }
+  ]
+}

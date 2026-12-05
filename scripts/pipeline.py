@@ -682,7 +682,12 @@ def screen_candidate(row):
     amount = row['amount'] or ''
     parties = row['parties'] or ''
     category = row['category'] or ''
-    kind = 'news' if category == '快讯' else 'deal'
+    source = row.get('source') or ''
+    # 三类候选三套口径：
+    #   deal  —— IT桔子结构化事件（投资/收购/合并）：金额门槛 + 知名机构 + 题材
+    #   news  —— IT桔子快讯：必须是交易/产品/政策/供应链类，且主体知名或题材相关
+    #   aihot —— AIHOT 接口本身就是**编辑精选过的** AI 新闻流，只需剔除聚合标题与盘面评论
+    kind = 'aihot' if source == 'AIHOT' else ('news' if category == '快讯' else 'deal')
     reasons, flags = [], []
 
     amount_wan = _amount_wan(raw.get('detail_amount'))
@@ -750,6 +755,35 @@ def screen_candidate(row):
                 flags.append(f'AI/硬科技相关（{rel}）')
             flags.extend(kinds)
             passed = bool(kinds)
+
+    if kind == 'aihot':
+        # AIHOT 已经是编辑精选流，硬筛只负责剔除「聚合日报」与「盘面评论」两类垃圾
+        if any(m in title for m in AGGREGATE_MARKERS) or '｜' in title or '丨' in title:
+            passed = False
+            reasons.append('聚合日报/盘点标题（一条多件事，不能当一条新闻）')
+        elif any(m in title for m in MARKET_COMMENTARY_MARKERS):
+            passed = False
+            reasons.append('股价/盘面评论（不是一级市场动态）')
+        else:
+            passed = True
+            flags.append(f'AIHOT 已编辑精选（{category or "未分类"}）')
+            if party:
+                flags.append(f'知名主体（{party}）')
+            if rel:
+                flags.append(f'AI/硬科技相关（{rel}）')
+        base_by_cat = {'产品': 80, '模型': 82, '论文': 76, '观点': 72, '教程': 72,
+                       '行业': 78, '政策': 78, '投融资': 80, '研究': 78}
+        score = base_by_cat.get(category, 76)
+        blob = f'{title} {row.get("summary") or ""}'
+        if re.search(r'[0-9]', blob):
+            score += 4
+        if party:
+            score += 3
+        if rel:
+            score += 2
+        score = max(60, min(92, score))
+        return {'pass': passed, 'flags': flags, 'reasons': reasons, 'suggested_score': score,
+                'kind': kind, 'amount_text': '', 'party': party, 'relevance': rel}
 
     # 建议分（rubric：90+ 改变格局 / 80-89 十亿美元级 / 70-79 数亿美元 / 60-69 补充）
     score = 68
