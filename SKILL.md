@@ -116,7 +116,7 @@ raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 **空 `items` 也不算成功**（退出码 2，0 条落库）；
 被拒的候选会持久化 `status=rejected` + `note`。改完想重新收录，先 `python3 scripts/pipeline.py reset --date <D>`。
 
-**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**22 类场景**，无第三方依赖），
+**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**26 类场景**，无第三方依赖），
 其中包含正样本（6/18、6/24）/ 反样本（7/24–7/27 旧版）/ 重做样稿的三组回归。
 
 `build.py build` 的输出必须逐行看：`✓ 发布闸门通过` + 五类统计 + `index.html written` / `archive/<D>.html written` / `archive/index.html updated` / 两行 `JS check ... OK` / `Main page items: N` / `Archive page items: N`。
@@ -280,7 +280,7 @@ python3 scripts/pipeline.py screen --date 2026-07-25 --json /tmp/screen.json
 ### 2.6 历史候选回填（`pipeline.py seed-raw`）
 
 AIHOT 的接口**不能回溯**（只有 24h/7d 窗口），某一天的历史 AIHOT 条目抓不回来；
-IT桔子 也可能因为当天确实没有披露而查不到任何事件（**周日就是这种情况**）。
+IT桔子 也可能因为当天确实没有披露而查不到任何事件（**2026-07-25 星期六就是这种情况**）。
 这时唯一诚实的来源是 **repo 里的历史归档页**（当天真的发过的条目，带原文链接与当时的摘要）：
 
 ```bash
@@ -288,7 +288,10 @@ python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file /tmp/hist.json
 ```
 
 `hist.json`：`{"date": "...", "items": [{"source","source_id","title","url","summary","category","score"}]}`。
-仓库里已备好 `samples/seed/<date>.json`（2026-07-24 / 12-04 / 12-05 三天的 AIHOT 历史条目）。
+仓库里已备好 `samples/seed/<date>.json`（2026-07-24 / 07-25 / 07-26 / 07-27 / 12-04 / 12-05）。
+其中 07-25 的两条是**官方一手来源**（NVIDIA 官方公告、Anthropic 官方发布页），
+07-26 / 07-27 的 items 是**空数组** —— 那表示「该日确实没有单条 AIHOT 候选」（repo 归档页只有 CDATA 聚合日报，按规则不收录），
+是一条显式声明，不是漏抓；空数组也会把该日 AIHOT 的抓取状态记成 archived。
 
 登记完只是**候选**，仍要过 screen → accept → build 的全套闸门 —— 不绕过闸门，也不编造。
 注意旧归档页里的 `aihot.virxact.com/items/<id>` 链接已 301 到 `aihot.news/items/<id>`，种子文件里要换现行域。
@@ -348,6 +351,7 @@ python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file /tmp/hist.json
 
 | 闸门 | 说明 |
 |---|---|
+| **抓取完整性** | 每个发布日必须有两个来源的抓取状态记录（表 `fetch_status`，date+source）：`complete`（当天完整抓取成功，可能 0 条候选）/ `partial_allowed`（有端点失败，操作者用 `fetch --allow-partial` 显式接受）/ `archived`（该日无法从 API 回溯，候选由 repo 归档页回填）。**`failed` 与「没有记录」（unknown）一律拒绝发布** —— 抓取失败只靠操作者停手是不够的（2026-12-05 @Detong 验收指出） |
 | 首页 URL | path 为空或 `/` 的 URL 一律拒绝 |
 | 空 sum / 空 why | 必填 |
 | 批量同分 | ≥3 条全同分，或 ≥5 条里同一分超过 60% |
@@ -357,6 +361,10 @@ python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file /tmp/hist.json
 | 轮次未解析 | 标题或摘要里出现 `#数字` |
 | CDATA | 标题或摘要含 `<![CDATA[` |
 | 日报聚合标题 | 标题以 `AI HOT 日报` 开头（daily RSS 聚合不得当新闻条目） |
+
+**抓取状态由谁写**：`cmd_fetch`（按端点成败写 `IT桔子`）、`cmd_import-aihot`（写 `AIHOT`）、
+`cmd_seed_raw`（写 `AIHOT=archived`，items 为空数组也算显式声明）。
+所以日常流程里 **fetch 与 import-aihot 必须在 build 之前跑过**，否则 build 会以「抓取状态缺失」退出 3。
 
 `pipeline.py accept` 是**第二道闸门**（逐条拒收并打印原因）：首页 URL / 空 sum/why / 股票买卖话术 / 轮次未解析 / CDATA / 日报聚合标题 / cat·regions·score 非法 / 7 日 title·url·dedupe_key 重复。
 
@@ -464,7 +472,7 @@ python3 scripts/pipeline.py replace --from 2026-07-24 --to 2026-07-27 \
 | 日期 | raw 候选 | 精选 | 板块覆盖 | 说明 |
 |---|---|---|---|---|
 | 2026-07-24 | 129 | 7 | ai×5 / minority / ipo | AIHOT 4 条来自 repo 归档页（`seed-raw`），IT桔子/快讯 3 条按事件日重抓 |
-| 2026-07-25 | 51 | 5 | ai×4 / bigtech | **当天源站零投资事件披露**（周日）→ 一条「融资」都没有，是事实不是漏抓 |
+| 2026-07-25 | 53 | 5 | ai×4 / bigtech | **当天源站零投资事件披露**（星期六）→ 一条「融资」都没有，是事实不是漏抓；两条改用官方一手来源（NVIDIA 官方公告 / Anthropic 官方发布页） |
 | 2026-07-26 | 52 | 5 | ai×2 / frontier×2 / minority | |
 | 2026-07-27 | 137 | 6 | ai×2 / minority×2 / ipo / frontier | |
 | 2026-12-04 | 152 | 9 | ai×5 / minority×2 / frontier×2 | 最新日期样稿（两类源都有） |

@@ -49,24 +49,36 @@ git push origin main         # GitHub Pages 约 1 分钟重新发布
 早先那个 `hotfix/skill-aihot-v1-2026-11-13`（同样改 SKILL.md）已被内容取代并删除 ——
 两个分支都改 SKILL.md 会冲突，合一个就够。
 
+**顺序很重要**（2026-12-05 @Detong 验收指出：原来「先在 main 上跑测试 → merge → 直接迁生产库」，
+merge 之后、迁库之前没有再跑一次新分支的回归）：
+
 ```bash
+# ① 在**分支**上先跑回归（此时还没动 main，也没动生产库）
+git checkout fix/dealhot-raw-candidates-pipeline && git pull --ff-only origin fix/dealhot-raw-candidates-pipeline
+python3 tests/run_tests.py                  # 分支回归（26 类场景）—— 不过就不往下走
+
+# ② merge 冲突自检（merge-tree 里不应有冲突标记）
 git checkout main && git pull --ff-only origin main
-git rev-parse HEAD > /tmp/dealhot_cutover_rollback_point.txt   # 回滚点
-
-python3 tests/run_tests.py                  # 先跑回归（16 类场景）
-git merge --no-ff fix/dealhot-raw-candidates-pipeline
-python3 scripts/pipeline.py migrate        # 生产 DB 加表 + 加列（幂等）
-git push origin main
-```
-
-冲突自检（合并前先演练）：
-
-```bash
+git merge-base main origin/fix/dealhot-raw-candidates-pipeline
 git merge-tree $(git merge-base main origin/fix/dealhot-raw-candidates-pipeline) \
     main origin/fix/dealhot-raw-candidates-pipeline | grep -c '<<<<<<<'   # 期望 0
+
+# ③ 记回滚点 → merge → **merge 之后再跑一次全量回归**
+git rev-parse HEAD > /tmp/dealhot_cutover_rollback_point.txt   # 回滚点
+git merge --no-ff fix/dealhot-raw-candidates-pipeline
+python3 tests/run_tests.py                  # ← merge 后的 26 项必须再过一遍（合并可能带进冲突/覆盖）
+
+# ④ 备份生产库 → migrate（此时**还没**动生产数据）
+cp dealhot.db "dealhot.db.bak.pre-cutover.$(date +%Y%m%d-%H%M%S)"
+python3 scripts/pipeline.py migrate        # 生产 DB 加表 + 加列（幂等）
+
+# ⑤ 重做历史四天（见 §3.2）→ 四天 archive-only 重建 → **当日正常 build 验主页**
+# ⑥ 全部验证通过后，**最后一步**才切 reminder / 日常 job（见 §3.3）
 ```
 
-### 3.2 把 7/24–7/27 的旧数据换成重做后的 20 条
+> ⚠️ **reminder / 日常 job 是最后一步**：在 §3.2、§3.3 全部跑通、主页验证过之前就切 job，
+> 等于让日常发布直接跑在没验证过的链路上。
+### 3.2 把 7/24–7/27 的旧数据换成重做后的 23 条
 
 **用事务化的 `replace`，不要手写 DELETE** —— 中途失败会留下半迁移状态（旧行已删、新行没进）。
 
@@ -82,7 +94,9 @@ done
 #      7/24 那天的 4 条 AIHOT（FLUX 3 / Kimi K3 / OvisOCR2 / Runway Media Router）
 #      只能来自 repo 历史归档页 —— seed-raw 把它们登记成**候选**，仍要过同一套闸门。
 #      （不做这一步，② 的 replace 会因「raw candidate 不存在」整批拒绝 —— 这是设计行为）
-python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file samples/seed/2026-07-24.json
+for D in 2026-07-24 2026-07-25 2026-07-26 2026-07-27; do
+  [ -f "samples/seed/$D.json" ] && python3 scripts/pipeline.py seed-raw --date $D --file "samples/seed/$D.json"
+done
 
 # ② 一次事务替换（先整批校验 → 通过后 DELETE 旧 + INSERT 新；失败整批回滚、旧数据不动）
 python3 scripts/pipeline.py replace --from 2026-07-24 --to 2026-07-27 --min-items 3 \
@@ -104,17 +118,29 @@ done
 - **零 raw_candidates 的库能不能落地这四天**：能 —— 但必须按 ①（fetch）+ ①-b（seed-raw）两步把候选铺好，
   否则 `replace` 会整批拒绝（2026-12-05 在生产库副本上实测过：跳过 ①-b 时 4 条 AIHOT 条目报
   「raw candidate 不存在」，**0 条落库、旧数据原样不动**，闸门行为正确）
-- 这会改变 `archive/2026-07-2*.html` 与主页：那四天从 21/25 条变成每天 5 条（旧内容是「最新 20 条」被重复写了四天 + 1 条日报聚合）
+- 这会改变 `archive/2026-07-2*.html` 与主页：那四天从 21/25 条变成 **23 条（7/5/5/6）**（旧内容是「最新 20 条」被重复写了四天 + 1 条日报聚合）
 - `build` 的零写入保证：校验不过就退出，三个目标文件 byte-unchanged
-- 完成后 `git add -A && git commit -m "dealhot 7/24-7/27 重做（精选 20 条）" && git push origin main`
+- 完成后 `git add -A && git commit -m "dealhot 7/24-7/27 重做（精选 23 条）" && git push origin main`
 
-### 3.3 切日常 job
+### 3.3 切日常 job（**整个切换的最后一步**）
 
-reminder 里的每日流程换成：
+⚠️ **这一步必须放在最后**：§3.1（merge + merge 后回归）、§3.2（四天重做 + archive-only 重建）、
+§3.3 之前的「当日正常 build 验主页」全部通过之前，不要动 reminder —— 否则日常发布会直接跑在没验证过的链路上。
+
+reminder 里的每日流程换成（**多了 screen 硬筛这一段**）：
 
 ```
-pipeline.py fetch → pipeline.py list → 人工精选写 JSON → pipeline.py accept
+pipeline.py fetch → fetch_aihot.py 24 --mode=both → pipeline.py import-aihot
+→ pipeline.py screen（硬筛 + 去重预检）→ 人工精选写 JSON → pipeline.py accept
 → pipeline.py stats → build.py build → build.py post → 发 #dealhot → 回报 #all → reminder ack
+```
+
+reminder 文案改成「先读 SKILL.md，再执行上面的命令链」（旧文案指向已删除的
+`scripts/build.py fetch` 入口，跑会直接报错退出）：
+
+```bash
+raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> \
+  --text "先读 SKILL.md，按 §1 的命令链执行：fetch → import-aihot → screen → accept → build → post；跑完 ack。"
 ```
 
 ⚠️ **必须 accept 才能 build**：`fetch` 只落 raw_candidates；当天没有 accept 的条目时，`build` 会以「当日没有任何条目」退出 2（这是设计，不是 bug）。
@@ -143,7 +169,7 @@ pipeline.py fetch → pipeline.py list → 人工精选写 JSON → pipeline.py 
 
 ## 4. 切前检查清单（每项都要实测跑一遍）
 
-- [ ] `python3 tests/run_tests.py` → **16/16 passed**
+- [ ] `python3 tests/run_tests.py` → **26/26 passed**（分支上跑一次，merge 后再跑一次）
 - [ ] `python3 scripts/pipeline.py migrate` 跑两次，结果一致（幂等）
 - [ ] `fetch` 之后 `items` 行数**不变**（只进 raw_candidates）
 - [ ] `accept` 前后 `items` 行数差 = 精选条数；一条不合格时**整批 0 条落库**且退出码非 0
@@ -161,7 +187,7 @@ pipeline.py fetch → pipeline.py list → 人工精选写 JSON → pipeline.py 
 - [ ] 在样稿上 `build` → 闸门通过、JS check 三行 OK（node --check 通过）、Archive page items = 5
 - [ ] 历史日 build 用 `--archive-only` → `index.html` byte-unchanged（主页日期不倒退）
 - [ ] 切 job 后**第一次日常发布**（当天日期、不带 --archive-only）→ 主页重建，头部日期 = 当天，
-      且主页里的 7/24–7/27 已是重做后的 20 条
+      且主页里的 7/24–7/27 已是重做后的 23 条（7/5/5/6）
 - [ ] `why` 同时出现在 `index.html` / `archive/<date>.html` / post 文本里
 - [ ] `post` 文案里是「北京时间 (UTC+8)」，没有裸 `CST`
 - [ ] `git status` 干净；`.secrets/` 未被 stage

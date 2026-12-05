@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealHOT · 2026-12-04 归档</title>
+<style>
+  :root{
+    --text:#1a1a1a; --text2:#555; --text3:#888; --line:#ececec;
+    --blue:#1558d6; --blue-h:#0d3fa3; --bg:#ffffff; --pill:#f3f4f6; --pill-t:#666;
+    --accent:#e8540c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.65;}
+  a{color:var(--blue);text-decoration:none;}
+  a:hover{color:var(--blue-h);text-decoration:underline;}
+
+  header{position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:10;}
+  .nav{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:12px 20px;}
+  .logo{font-size:20px;font-weight:800;letter-spacing:-.5px;}
+  .logo span{color:var(--accent);}
+  .nav .date{color:var(--text3);font-size:13px;}
+  .nav-link{color:var(--text3);font-size:13px;white-space:nowrap;}
+  .nav-link:hover{color:var(--blue);}
+  .nav .spacer{flex:1;}
+  .search{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;width:220px;outline:none;}
+  .search:focus{border-color:var(--blue);}
+
+  .layout{max-width:1080px;margin:0 auto;display:flex;gap:36px;padding:24px 20px 60px;}
+
+  aside{width:170px;flex-shrink:0;position:sticky;top:64px;align-self:flex-start;}
+  .side-title{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 8px;}
+  .side-title:first-child{margin-top:4px;}
+  .cat-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:none;background:none;padding:7px 10px;border-radius:8px;font-size:14.5px;color:var(--text2);cursor:pointer;}
+  .cat-btn:hover{background:var(--pill);}
+  .cat-btn.active{background:#eef3fe;color:var(--blue);font-weight:600;}
+  .cat-btn .n{font-size:12px;color:var(--text3);}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:12.5px;color:var(--text2);cursor:pointer;}
+  .chip:hover{border-color:var(--blue);color:var(--blue);}
+  .chip.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+  main{flex:1;min-width:0;}
+  .lead{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:6px;}
+  .lead h1{font-size:21px;font-weight:700;margin-bottom:6px;}
+  .lead p{color:var(--text2);font-size:14.5px;}
+  .result-meta{color:var(--text3);font-size:13px;padding:4px 0;}
+  .feed-head{display:flex;align-items:center;gap:14px;padding:12px 0 4px;flex-wrap:wrap;}
+  .sort-toggle{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0;}
+  .sort-btn{border:none;background:#fff;color:var(--text2);font-size:13px;padding:5px 13px;cursor:pointer;}
+  .sort-btn+.sort-btn{border-left:1px solid var(--line);}
+  .sort-btn.active{background:var(--blue);color:#fff;font-weight:600;}
+  .date-divider{font-size:13px;font-weight:700;color:var(--text);background:#f7f8fa;border-radius:7px;padding:5px 12px;margin:18px 0 2px;display:flex;align-items:center;gap:8px;}
+  .date-divider .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .today-badge{background:#e7f5ec;color:#137a3d;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;}
+
+  .card{border-bottom:1px solid var(--line);padding:18px 0;}
+  .meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text3);margin-bottom:6px;flex-wrap:wrap;}
+  .meta .src{color:var(--text2);}
+  .score{margin-left:auto;font-size:11.5px;color:#b45309;background:#fef3e2;border-radius:6px;padding:1px 7px;font-weight:600;}
+  .card h2{font-size:16.5px;font-weight:650;line-height:1.5;margin-bottom:6px;}
+  .card .sum{color:var(--text2);font-size:14px;margin-bottom:7px;}
+  .card .why{color:var(--text3);font-size:13px;margin-bottom:9px;}
+  .card .why::before{content:"推荐理由：";color:#aaa;}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{background:var(--pill);color:var(--pill-t);border-radius:6px;padding:2px 9px;font-size:12px;cursor:pointer;}
+  .tag:hover{background:#e4e7ec;}
+  .tag.region{background:#eef3fe;color:var(--blue);}
+  .empty{padding:48px 0;color:var(--text3);text-align:center;}
+
+  footer{border-top:1px solid var(--line);}
+  .foot{max-width:1080px;margin:0 auto;padding:20px;color:var(--text3);font-size:12.5px;line-height:1.9;}
+
+  .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;font-size:17px;padding:3px 10px;color:var(--text2);cursor:pointer;}
+  .drawer-close{display:none;position:absolute;top:10px;right:12px;border:none;background:none;font-size:24px;color:var(--text3);cursor:pointer;line-height:1;}
+  .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:35;opacity:0;pointer-events:none;transition:opacity .25s;}
+  .backdrop.show{opacity:1;pointer-events:auto;}
+
+  .post-btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;font-size:14px;padding:6px 14px;cursor:pointer;white-space:nowrap;font-weight:600;}
+  .post-btn:hover{background:var(--blue-h);border-color:var(--blue-h);}
+  .modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-start;justify-content:center;background:rgba(0,0,0,.4);overflow-y:auto;padding:48px 16px;}
+  .modal.show{display:flex;}
+  .modal-box{background:#fff;border-radius:14px;width:480px;max-width:100%;padding:24px 24px 22px;box-shadow:0 12px 40px rgba(0,0,0,.2);}
+  .modal-box h3{font-size:18px;font-weight:700;margin-bottom:4px;}
+  .modal-box .hint{color:var(--text3);font-size:12.5px;line-height:1.6;margin-bottom:16px;}
+  .field{margin-bottom:13px;}
+  .field label{display:block;font-size:13px;color:var(--text2);margin-bottom:5px;font-weight:600;}
+  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:14px;font-family:inherit;outline:none;color:var(--text);}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);}
+  .field textarea{resize:vertical;min-height:64px;}
+  .field .req{color:var(--accent);}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;}
+  .btn-ghost{border:1px solid var(--line);background:#fff;color:var(--text2);border-radius:8px;padding:8px 16px;font-size:14px;cursor:pointer;}
+  .btn-ghost:hover{background:var(--pill);}
+  .btn-primary{border:none;background:var(--blue);color:#fff;border-radius:8px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;}
+  .btn-primary:hover{background:var(--blue-h);}
+
+  @media(max-width:760px){
+    .layout{display:block;padding:18px 16px 48px;}
+    .menu-btn{display:block;}
+    .nav{gap:12px;}
+    .nav .date,.nav-link{display:none;}
+    .search{flex:1;min-width:0;width:auto;}
+    aside{position:fixed;top:0;left:0;bottom:0;width:264px;max-width:80vw;background:#fff;z-index:40;padding:20px 18px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:2px 0 18px rgba(0,0,0,.12);}
+    aside.open{transform:translateX(0);}
+    .drawer-close{display:block;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <button class="menu-btn" id="menuBtn" aria-label="打开筛选">☰</button>
+    <div class="logo">Deal<span>HOT</span></div>
+    <div class="date">2026年12月4日 · 星期五</div>
+    <a class="nav-link" href="archive/">往期</a>
+    <div class="spacer"></div>
+    <input class="search" id="q" type="search" placeholder="搜索标题 / 摘要 / 标签…">
+    <button class="post-btn" id="postBtn">✚ 投稿</button>
+  </div>
+</header>
+
+<div class="modal" id="postModal">
+  <div class="modal-box">
+    <h3>投稿 · 推荐一条动态</h3>
+    <p class="hint">欢迎补充我们漏掉的一级市场交易或重要新闻。提交后会进入审核队列（生成一条 GitHub Issue），通过后由维护者加入页面。<br>需要一个免费 GitHub 账号；点"提交"会跳转到已填好内容的 Issue 页面，确认即可。</p>
+    <div class="field"><label>标题 <span class="req">*</span></label><input id="f-title" type="text" placeholder="如：某公司完成X亿元A轮，XX资本领投"></div>
+    <div class="field"><label>原文链接 <span class="req">*</span></label><input id="f-url" type="url" placeholder="https://…（可追溯的报道/公告链接）"></div>
+    <div class="field"><label>板块 <span class="req">*</span></label>
+      <select id="f-cat">
+        <option value="少数股权">少数股权</option>
+        <option value="M&A">M&A（并购/收购）</option>
+        <option value="IPO">IPO</option>
+        <option value="大厂动态">大厂动态</option>
+        <option value="AI动态">AI 动态</option>
+      </select>
+    </div>
+    <div class="field"><label>一句话摘要</label><textarea id="f-sum" placeholder="关键数字（金额/估值/轮次/投资方）尽量保留"></textarea></div>
+    <div class="field"><label>投稿人（选填）</label><input id="f-by" type="text" placeholder="署名或留空"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="postCancel">取消</button>
+      <button class="btn-primary" id="postSubmit">提交投稿</button>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside id="drawer">
+    <button class="drawer-close" id="drawerClose" aria-label="关闭筛选">×</button>
+    <div class="side-title">板块</div>
+    <div id="cats"></div>
+    <div class="side-title">地区</div>
+    <div class="chip-row" id="regions"></div>
+    <div class="side-title">AI 主题</div>
+    <div class="chip-row" id="topics"></div>
+  </aside>
+
+  <main>
+    <div class="lead">
+      <h1>今日导读</h1>
+      <p>今日新增 3 条。<strong>Cognition 完成超 30 亿美元 F 轮融资,估值 </strong>、<strong>Qwen4-35B-A3B 发布：35B 总参数 / 3B </strong>、<strong>Anthropic 首席科学家公开预训练损失曲线,反对把它当</strong> 等。</p>
+    </div>
+    <div class="feed-head">
+      <div class="sort-toggle">
+        <button class="sort-btn" data-sort="new">🕐 最新</button>
+        <button class="sort-btn" data-sort="hot">🔥 重要</button>
+      </div>
+      <div class="result-meta" id="meta"></div>
+    </div>
+    <div id="feed"></div>
+  </main>
+</div>
+<div class="backdrop" id="backdrop"></div>
+
+<footer>
+  <div class="foot">
+    DealHOT · 一级市场与AI动态聚合页（演示版）。设计参考 <a href="https://aihot.virxact.com/" target="_blank">AIHOT</a>，AI 动态数据来自 aihot.virxact.com 公开API，一级市场条目来自 Bloomberg、Crunchbase、Dealroom、IPOX、证券时报、Fast Company ME、Markets Group、Bain 等公开报道。<br>
+    所有摘要为二手整理，引用请回原文核对。时间为北京时间。<br>
+    <a href="archive/">📅 往期存档 →</a>
+  </div>
+</footer>
+
+<script>
+// cat: minority | ma | ipo | bigtech | ai
+// regions: 中国 美国 亚太 中东 巴西 欧洲 全球
+const ITEMS = [
+// ───────────── IT桔子 2026-12-04 新增 ──────────────
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"Anthropic：Research",
+  cat:"ai",
+  regions:["美国"],
+  score:84,
+  title:"Anthropic 首席科学家公开预训练损失曲线，反对把它当唯一限速闸门",
+  url:"https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+  sum:"Anthropic 联合创始人兼首席科学家 Jared Kaplan 公开 Anthropic 2022–2027 的预训练损失曲线（Claude 1、Claude 3 Opus、3.5/3.7 Sonnet、Opus 4、Mythos Preview、Fable 5.1，约 0.22–0.32 区间），并给出三条反对「以预训练损失作为前沿限速指标」的理由：一是它只覆盖预训练 —— GPT-4o/o1/o3 的损失几乎相同（约 0.904/0.902），AECI 却从 127 升到 149；二是可被 Goodhart 化，训练计划或评测分布变化都能让损失变差而不削弱模型；三是限损失会把投入推向 RL，不确定性反而更高。他主张用 AECI 等后训练能力、模型规避监控的能力、AI 加速 AI 研发的幅度组合成多指标限速体系。",
+  why:"这是 12/01「Amodei 提议立法约束前沿模型迭代」那条线的正面回应 —— 同一场限速争论里，OpenAI 主张用损失曲线，Anthropic 当场把曲线拿出来并说明为什么不能拿它当唯一闸门。",
+  tags:["模型/技术","政策"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"Hugging Face 官方团队博客",
+  cat:"ai",
+  regions:["中国"],
+  score:88,
+  title:"Qwen4-35B-A3B 发布：35B 总参数 / 3B 激活的开放权重多模态 MoE，1M 上下文",
+  url:"https://huggingface.co/blog/qwen4",
+  sum:"阿里千问发布 Qwen4 家族首个开放权重小尺寸 MoE 模型 Qwen4-35B-A3B：总参数 35B、每 token 激活约 3.8B，另有约 20.5B PLE 参数，原生多模态（文本/图像/视频）与 1M token 上下文，Apache-2.0 许可。Artificial Analysis 称其为 150B 参数以下最智能模型（Intelligence Index 25，领先同尺寸 Inkling 2 Mini 的 20 分共 5 分），每任务成本 0.55 美元、约为 Qwen3.8-27B（3.53 美元）的 1/6，定价 0.06/0.36 美元每百万输入输出 token。vLLM 实现 Day-0 支持，SGLang 实测 RTX 5090 解码 512.1 tok/s，Unsloth 动态 GGUF 让 18GB 内存即可本地运行。",
+  why:"发布、第三方评测、本地部署三件事在同一天闭环 —— 0.06/0.36 美元的百万 token 定价把开放权重模型的价格战又压下一档。",
+  tags:["模型/技术","产品"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"IT桔子",
+  cat:"minority",
+  regions:["美国"],
+  score:88,
+  title:"Cognition 完成超 30 亿美元 F 轮融资，估值 780 亿美元",
+  url:"https://36kr.com/newsflashes/4097158009865217",
+  sum:"AI 编程助手 Devin 的开发商 Cognition 宣布完成超过 30 亿美元融资，公司估值达到 780 亿美元。本轮由 Founders Fund、General Catalyst、Lightspeed、Khosla Ventures 和 Avenir 领投。产品 Devin 可自主学习不熟悉的技术，端到端构建并部署应用、自行修复 bug，并能训练和微调自己的模型。",
+  why:"780 亿估值配 30 亿美元融资，是 AI 编程赛道迄今最高的定价之一；钱从通用模型实验室流向应用层，说明「会写代码的智能体」已经独立成一个可投的资产类别。",
+  tags:["投融资"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"IT桔子",
+  cat:"ai",
+  regions:["中国"],
+  score:80,
+  title:"映讯芯光完成数亿人民币 A 轮融资，中芯聚源与上海半导体基金联合领投",
+  url:"https://mp.weixin.qq.com/s?__biz=MzkwNjY0NTExMw==&mid=2247588395&idx=1&sn=668786faff9a366fb7f80052b56624b5&poc_token=HGstEmujaUGHtu3VT10zcBTI2LN663Zj5wAdFTV9",
+  sum:"硅光芯片企业映讯芯光获得数亿人民币 A 轮融资，由中芯聚源与上海半导体基金联合领投，深创投、正菱等老股东继续追投。公司掌握芯片设计、光电封装、核心器件、光电系统与 AI 算法能力，产品为应用于高端工业传感和精密测量的核心激光器件、光电集成模块及子系统。",
+  why:"中芯聚源领投、上海半导体基金跟投，是国产光互连在 AI 算力链上的又一个资本信号 —— 光模块之外，硅光引擎与光交换系统正在成为新的卡位点。",
+  tags:["投融资"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:82,
+  title:"格式塔科技完成超 3 亿元人民币 Pre-A 轮融资，京东关联基金参与",
+  url:"https://mp.weixin.qq.com/s/-ljWsWWqD7kLwvb938PHmw",
+  sum:"脑机接口研发应用服务商格式塔科技（Gestala）宣布完成超 3 亿元人民币 Pre-A 轮融资，由鸿瑞达投资领投，京东关联基金、顺禧基金、松青资本等参与，老股东典实资本持续加码，华兴资本任独家财务顾问。公司专注超声脑机接口技术，聚焦慢性疼痛、抑郁症、阿尔茨海默症等中枢神经系统疾病的临床干预。",
+  why:"京东关联基金进 Pre-A 说明脑机接口在消费与医疗两端同时被产业资本认可；超声路线避开颅内植入的侵入性门槛，是目前离临床最近的一支。",
+  tags:["投融资"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:78,
+  title:"牧星智能完成数亿人民币 C 轮融资，园丰资本领投",
+  url:"https://news.pedaily.cn/202612/572829.shtml",
+  sum:"智能仓储机器人整体方案商牧星智能获得数亿人民币 C 轮融资，由园丰资本领投，苏产投、苏创投参投。公司以算法为核心、以智能仓储机器人为载体，提供仓储系统开发、系统集成实施与规划设计咨询，核心成员来自亚马逊、庞巴迪、中国软件等团队。",
+  why:"仓储机器人是少数已被验证可规模化的具身智能场景，这笔 C 轮来自地方产业资本，说明竞争重心已从技术验证转向产能与交付。",
+  tags:["投融资"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"OpenRouter：Announcements",
+  cat:"ai",
+  regions:["全球"],
+  score:78,
+  title:"OpenRouter 用 30 天真实账单给 AI 编码智能体排名：Claude Code 44.69 万亿 token 居首",
+  url:"https://openrouter.ai/blog/insights/ai-coding-agents/",
+  sum:"OpenRouter 按 2026 年 10 月 4 日至 11 月 2 日的 token 用量给平台上的 CLI 编码智能体排名：专用编码智能体里 Claude Code 以 44.69T token（占 22.3%、环比 +74%）居首，通用智能体 Hermes Agent 总量最高 52.54T。结论是同一会话下换模型比换智能体更省。",
+  why:"用平台真实账单（而不是跑分）给编码智能体排序，token 消耗与环比变化是 agent 时代最接近「用量口径」的指标 —— 选型可以直接照着这张表算钱。",
+  tags:["ARR/商业化"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"The Decoder：AI News",
+  cat:"minority",
+  regions:["美国"],
+  score:82,
+  title:"WSJ：OpenAI 年化收入 500 亿美元，比内部季度预测低近 20%",
+  url:"https://the-decoder.com/openai-falls-nearly-20-percent-short-of-its-own-revenue-forecast-ahead-of-potential-ipo-report-says/",
+  sum:"据《华尔街日报》援引知情人士，OpenAI 截至 11 月底年化收入 500 亿美元，与两个月前基本持平，比内部季度预测低近 20%；主因是 GPT-6.2 上线反响平淡，而 9 月发布的 GPT-6 反响良好。",
+  why:"10 月我们报过「年化 500 亿 + 寻求 300 亿新融资」，这次补上了另一半：同一个数字背后是「连续两个月零增长 + 比自家预测低两成」。",
+  tags:["ARR/商业化"]
+},
+{
+  t:"12月4日",
+  d:"2026-12-04",
+  src:"公众号：数字生命卡兹克",
+  cat:"ai",
+  regions:["中国"],
+  score:84,
+  title:"实测 MiniMax M4：2.74 万亿参数 MoE 在华为昇腾 950DT 上跑到单芯片 1589 token/s",
+  url:"https://mp.weixin.qq.com/s/qhlHNcKoivcWHxsMpLOyzA",
+  sum:"MiniMax 新旗舰 M4 总参数 2.74T、激活 66B、上下文 100 万 token，已开源。技术报告《MiniMax M4: 算力约束下的智能前沿》披露：用华为昇腾 950DT 跑 2.74T 模型实现单芯片每秒 1589 token 吞吐，靠 MSA2 稀疏注意力与 MFlashKV 把部分显存需求转化为 SSD 存储。",
+  why:"把 2.74T 模型塞进单卡国产算力跑出 1589 token/s，是把「模型规模」和「手上能拿到的算力」重新对齐 —— 次日 Artificial Analysis 的评分正好接着看这一条。",
+  tags:["模型/技术"]
+}
+];
+
+const CATS = [
+  {id:"all", name:"全部"},
+  {id:"minority", name:"少数股权"},
+  {id:"ma", name:"M&A"},
+  {id:"ipo", name:"IPO"},
+  {id:"bigtech", name:"大厂动态"},
+  {id:"ai", name:"AI 动态"},
+  {id:"frontier", name:"前沿科技"},
+];
+const REGIONS = ["中国","美国","亚太","中东","巴西","欧洲","全球"];
+const TOPICS = ["产品","模型/技术","CAPEX","ARR/商业化","投融资","政策"];
+
+let state = {cat:"all", region:null, topic:null, q:"", sort:"new"};
+
+// 今天 = 顶部导航日期，随每日更新自动同步（无需额外手动维护）
+const TODAY = (()=>{ const m=(document.querySelector(".nav .date")||{}).textContent||"";
+  const x=m.match(/(\d+)年(\d+)月(\d+)日/);
+  return x?`${x[1]}-${String(+x[2]).padStart(2,"0")}-${String(+x[3]).padStart(2,"0")}`:null; })();
+function fmtDate(d){ const [,m,day]=d.split("-"); return `${+m}月${+day}日`; }
+function dateLabel(d){
+  if(!TODAY) return fmtDate(d);
+  const diff=Math.round((new Date(TODAY)-new Date(d))/86400000);
+  if(diff<0) return fmtDate(d)+" · 即将";
+  if(diff===0) return "今天";
+  if(diff===1) return "昨天";
+  if(diff===2) return "前天";
+  return fmtDate(d);
+}
+
+function counts(){
+  const c = {all: ITEMS.length};
+  ITEMS.forEach(i=>{ c[i.cat]=(c[i.cat]||0)+1; });
+  return c;
+}
+
+function matches(i){
+  if(state.cat!=="all" && i.cat!==state.cat) return false;
+  const regions = i.regions || [];
+  const tags = i.tags || [];
+  if(state.region && !regions.includes(state.region)) return false;
+  if(state.topic && !tags.some(t=>t.includes(state.topic))) return false;
+  if(state.q){
+    const q = state.q.toLowerCase();
+    const hay = (i.title+i.sum+(i.why||"")+tags.join(" ")+i.src).toLowerCase();
+    if(!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+function render(){
+  const c = counts();
+  document.getElementById("cats").innerHTML = CATS.map(x=>
+    `<button class="cat-btn ${state.cat===x.id?"active":""}" onclick="setCat('${x.id}')">
+      <span>${x.name}</span><span class="n">${c[x.id]||0}</span></button>`).join("");
+  document.getElementById("regions").innerHTML = REGIONS.map(r=>
+    `<span class="chip ${state.region===r?"active":""}" onclick="setRegion('${r}')">${r}</span>`).join("");
+  document.getElementById("topics").innerHTML = TOPICS.map(t=>
+    `<span class="chip ${state.topic===t?"active":""}" onclick="setTopic('${t}')">${t}</span>`).join("");
+
+  document.querySelectorAll(".sort-btn").forEach(b=>
+    b.classList.toggle("active", b.dataset.sort===state.sort));
+
+  const list = ITEMS.filter(matches);
+  const catName = CATS.find(x=>x.id===state.cat).name;
+  const sortDesc = state.sort==="new" ? "按时间排序（最新在前）" : "按板块与重要度排列";
+  document.getElementById("meta").textContent =
+    `${catName}${state.region?" · "+state.region:""}${state.topic?" · "+state.topic:""}${state.q?" · 搜索“"+state.q+"”":""} — 共 ${list.length} 条 · ${sortDesc}`;
+
+  const card = i => `
+    <article class="card">
+      <div class="meta">
+        <span>${i.t}</span>${i.d===TODAY?'<span class="today-badge">今日</span>':""}<span>·</span><span class="src">${i.src}</span>
+        <span class="score">${i.score}</span>
+      </div>
+      <h2><a href="${i.url}" target="_blank" rel="noopener">${i.title}</a></h2>
+      <p class="sum">${i.sum}</p>
+      ${i.why?`<p class="why">${i.why}</p>`:""}
+      <div class="tags">
+        ${(i.regions||[]).map(r=>`<span class="tag region" onclick="setRegion('${r}')">${r}</span>`).join("")}
+        ${(i.tags||[]).map(t=>`<span class="tag" onclick="tagSearch('${t}')">${t}</span>`).join("")}
+      </div>
+    </article>`;
+
+  let html;
+  if(!list.length){
+    html = `<div class="empty">没有匹配的条目 — 试试清除筛选条件</div>`;
+  } else if(state.sort==="new"){
+    const sorted = list.slice().sort((a,b)=> b.d.localeCompare(a.d) || b.score-a.score);
+    let lastLabel=null; html="";
+    sorted.forEach(i=>{
+      const lbl=dateLabel(i.d);
+      if(lbl!==lastLabel){ html+=`<div class="date-divider"><span class="dot"></span>${lbl}</div>`; lastLabel=lbl; }
+      html+=card(i);
+    });
+  } else {
+    html = list.map(card).join("");   // 重要：保持数组内的板块+分数顺序
+  }
+  document.getElementById("feed").innerHTML = html;
+}
+
+const drawer=document.getElementById("drawer"), backdrop=document.getElementById("backdrop");
+function openDrawer(){ drawer.classList.add("open"); backdrop.classList.add("show"); }
+function closeDrawer(){ drawer.classList.remove("open"); backdrop.classList.remove("show"); }
+document.getElementById("menuBtn").addEventListener("click",openDrawer);
+document.getElementById("drawerClose").addEventListener("click",closeDrawer);
+backdrop.addEventListener("click",closeDrawer);
+
+// 投稿 modal → 生成预填 GitHub Issue
+const REPO="jeanajin0409-art/market-pulse";
+const postModal=document.getElementById("postModal");
+function openPost(){ postModal.classList.add("show"); }
+function closePost(){ postModal.classList.remove("show"); }
+document.getElementById("postBtn").addEventListener("click",openPost);
+document.getElementById("postCancel").addEventListener("click",closePost);
+postModal.addEventListener("click",e=>{ if(e.target===postModal) closePost(); });
+document.getElementById("postSubmit").addEventListener("click",()=>{
+  const title=document.getElementById("f-title").value.trim();
+  const url=document.getElementById("f-url").value.trim();
+  const cat=document.getElementById("f-cat").value;
+  const sum=document.getElementById("f-sum").value.trim();
+  const by=document.getElementById("f-by").value.trim();
+  if(!title||!url){ alert("请填写标题和原文链接"); return; }
+  const body=`**板块**：${cat}\n**标题**：${title}\n**原文链接**：${url}\n**摘要**：${sum||"（未填）"}\n**投稿人**：${by||"匿名"}\n\n— 经由 DealHOT 网页投稿`;
+  const issueUrl=`https://github.com/${REPO}/issues/new?title=`+
+    encodeURIComponent(`[投稿] ${title}`)+`&body=`+encodeURIComponent(body)+`&labels=投稿`;
+  window.open(issueUrl,"_blank","noopener");
+  closePost();
+});
+
+function afterSidebarSelect(){ scrollTop(); if(window.matchMedia("(max-width:760px)").matches) closeDrawer(); }
+function scrollTop(){ window.scrollTo({top:0,behavior:"smooth"}); }
+function setCat(id){ state.cat=id; render(); afterSidebarSelect(); }
+function setRegion(r){ state.region = state.region===r?null:r; render(); afterSidebarSelect(); }
+function setTopic(t){ state.topic = state.topic===t?null:t; render(); afterSidebarSelect(); }
+function tagSearch(t){ const el=document.getElementById("q"); el.value=t; state.q=t; render(); }
+document.getElementById("q").addEventListener("input",e=>{ state.q=e.target.value.trim(); render(); });
+document.querySelectorAll(".sort-btn").forEach(b=>
+  b.addEventListener("click",()=>{ state.sort=b.dataset.sort; render(); }));
+
+render();
+</script>
+</body>
+</html>

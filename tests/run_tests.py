@@ -806,6 +806,23 @@ def t24_seed_raw_requires_date_and_items_key(f):
 
 
 
+
+def t25_delivery_samples_exist(f):
+    """交付声明里提到的样稿文件必须真的存在（防止「说交了其实没交」）。"""
+    for name in ('2026-07-24', '2026-07-25', '2026-07-26', '2026-07-27',
+                 '2026-12-04', '2026-12-05', '2026-11-13'):
+        p_json = REPO / 'samples' / f'{name}.json'
+        p_page = REPO / 'samples' / 'pages' / f'{name}.html'
+        assert p_json.exists(), f'缺样稿输入 {p_json}'
+        assert p_page.exists(), f'缺样稿页面 {p_page}'
+        payload = json.loads(p_json.read_text())
+        assert payload.get('items'), f'{name}.json 没有条目'
+        assert payload['items'][0].get('url'), f'{name}.json 第一条没有 url'
+    for name in ('2026-07-24', '2026-07-25', '2026-07-26', '2026-07-27',
+                 '2026-12-04', '2026-12-05'):
+        assert (REPO / 'samples' / 'seed' / f'{name}.json').exists(), f'缺种子文件 {name}.json'
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -833,6 +850,7 @@ TESTS = [
     ('显式接受部分结果可发布', t22_partial_allowed_fetch_can_publish),
     ('抓取状态 unknown 阻塞发布', t23_unknown_fetch_status_blocks_publish),
     ('seed-raw/screen 的 date 必填与完整性错误', t24_seed_raw_requires_date_and_items_key),
+    ('交付样稿文件确实存在', t25_delivery_samples_exist),
 ]
 
 

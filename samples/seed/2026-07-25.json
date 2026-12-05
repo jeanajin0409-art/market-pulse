@@ -1,0 +1,24 @@
+{
+  "date": "2026-07-25",
+  "note": "这两条改用**官方一手来源**：快讯给的媒体链接（鞭牛士/极客公园）写「据报道」，但 NVIDIA 与 Anthropic 都已发官方公告/发布页 —— 条目应指向一手来源，摘要按官方口径改写。NVIDIA 公告落款美国时间 7 月 24 日（AI 峰会），对应北京时间 7 月 25 日，所以条目仍属 7/25。",
+  "items": [
+    {
+      "source": "官方公告",
+      "source_id": "nvidia-sk-20260724",
+      "title": "NVIDIA 与 SK 集团宣布 5000 亿美元以上 AI 基建与内存合作，SKT 拟建 2 吉瓦 AI 工厂",
+      "url": "https://investor.nvidia.com/news/press-release-details/2026/SK-Group-and-NVIDIA-Expand-Strategic-Partnership-Across-AI-Factories-and-Next-Generation-Memory/default.aspx",
+      "summary": "NVIDIA 与 SK 集团在 AI 峰会宣布 AI 基建与内存全面合作，价值 5000 亿美元以上，通过意向书（letters of intent）落地：SK 电讯计划建设 2 吉瓦级 NVIDIA Vera Rubin DSX AI 工厂（首座计划 2027 年上线），部署含 DSX 平台、Vera Rubin 加速计算与 SK 海力士 HBM4，双方还将联合开发下一代内存（含 HBM）。SK 集团会长崔泰源称希望借 SK 海力士的内存与 SK 电讯的基础设施，让韩国成为驱动 AI 创新的全球枢纽；黄仁勋称韩国具备成为全球 AI 强国的全部要素。",
+      "category": "官方公告",
+      "score": 86
+    },
+    {
+      "source": "官方公告",
+      "source_id": "anthropic-opus-5-20260725",
+      "title": "Anthropic 发布 Claude Opus 5：整体接近 Fable 5，价格约一半",
+      "url": "https://www.anthropic.com/news/claude-opus-5",
+      "summary": "Anthropic 发布 Claude Opus 5，输入每百万 token 5 美元、输出 25 美元，与 Opus 4.8 持平，Fable 5 为输入 10 美元、输出 50 美元。官方口径是整体「接近」Fable 5、价格约一半：CursorBench Max 下 Opus 5 得 70.0%、Fable 5 得 70.5%，Opus 5 每任务成本 8.23 美元对 Fable 5 的 17.32 美元且 token 用量少 40%；在 Extra High 档位上 Opus 5 全面超过 Fable 5，每任务约省 4 美元。",
+      "category": "官方公告",
+      "score": 90
+    }
+  ]
+}
