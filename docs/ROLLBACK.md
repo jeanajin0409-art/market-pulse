@@ -55,7 +55,7 @@ merge 之后、迁库之前没有再跑一次新分支的回归）：
 ```bash
 # ① 在**分支**上先跑回归（此时还没动 main，也没动生产库）
 git checkout fix/dealhot-raw-candidates-pipeline && git pull --ff-only origin fix/dealhot-raw-candidates-pipeline
-python3 tests/run_tests.py                  # 分支回归（26 类场景）—— 不过就不往下走
+python3 tests/run_tests.py                  # 分支回归（31 类场景）—— 不过就不往下走
 
 # ② merge 冲突自检（merge-tree 里不应有冲突标记）
 git checkout main && git pull --ff-only origin main
@@ -66,7 +66,7 @@ git merge-tree $(git merge-base main origin/fix/dealhot-raw-candidates-pipeline)
 # ③ 记回滚点 → merge → **merge 之后再跑一次全量回归**
 git rev-parse HEAD > /tmp/dealhot_cutover_rollback_point.txt   # 回滚点
 git merge --no-ff fix/dealhot-raw-candidates-pipeline
-python3 tests/run_tests.py                  # ← merge 后的 26 项必须再过一遍（合并可能带进冲突/覆盖）
+python3 tests/run_tests.py                  # ← merge 后的 31 项必须再过一遍（合并可能带进冲突/覆盖）
 
 # ④ 备份生产库 → migrate（此时**还没**动生产数据）
 cp dealhot.db "dealhot.db.bak.pre-cutover.$(date +%Y%m%d-%H%M%S)"
@@ -78,7 +78,7 @@ python3 scripts/pipeline.py migrate        # 生产 DB 加表 + 加列（幂等�
 
 > ⚠️ **reminder / 日常 job 是最后一步**：在 §3.2、§3.3 全部跑通、主页验证过之前就切 job，
 > 等于让日常发布直接跑在没验证过的链路上。
-### 3.2 把 7/24–7/27 的旧数据换成重做后的 23 条
+### 3.2 把 7/24–7/27 的旧数据换成重做后的 22 条
 
 **用事务化的 `replace`，不要手写 DELETE** —— 中途失败会留下半迁移状态（旧行已删、新行没进）。
 
@@ -109,8 +109,8 @@ for D in 2026-07-24 2026-07-25 2026-07-26 2026-07-27; do
   python3 scripts/build.py build   --date $D --archive-only
 done
 
-# ④ 主页由**下一次正常发布**重建：日常 job 跑的是当天日期的 build（不带 --archive-only），
-#    它从 DB 重新渲染整个主页 —— 此时 DB 里已是重做后的条目，主页日期 = 当天，不会倒退
+# ④ 主页：走 §3.2.1 的 A / B 二选一 —— A 在下一个未发布日期手工跑一次完整新链路再切 reminder，
+#    B 本次只验证归档、主页留旧版、下一次 fire 首次生产验证
 ```
 
 - **样稿里的 raw 引用是稳定键**（`raw_source` + `raw_source_id` = IT桔子 event_id / AIHOT item id），
@@ -118,9 +118,46 @@ done
 - **零 raw_candidates 的库能不能落地这四天**：能 —— 但必须按 ①（fetch）+ ①-b（seed-raw）两步把候选铺好，
   否则 `replace` 会整批拒绝（2026-12-05 在生产库副本上实测过：跳过 ①-b 时 4 条 AIHOT 条目报
   「raw candidate 不存在」，**0 条落库、旧数据原样不动**，闸门行为正确）
-- 这会改变 `archive/2026-07-2*.html` 与主页：那四天从 21/25 条变成 **23 条（7/5/5/6）**（旧内容是「最新 20 条」被重复写了四天 + 1 条日报聚合）
+- 这会改变 `archive/2026-07-2*.html` 与主页：那四天从 21/25 条变成 **22 条（7/5/4/6）**（旧内容是「最新 20 条」被重复写了四天 + 1 条日报聚合）
 - `build` 的零写入保证：校验不过就退出，三个目标文件 byte-unchanged
-- 完成后 `git add -A && git commit -m "dealhot 7/24-7/27 重做（精选 23 条）" && git push origin main`
+- 完成后 `git add -A && git commit -m "dealhot 7/24-7/27 重做（精选 22 条）" && git push origin main`
+
+### 3.2.1 主页验证：cutover 的 A / B 二选一（**必须显式选一个，不能默认**）
+
+四天重做只动 `archive/2026-07-2*.html`。**主页要不要在这次切换里重建，是两件事**，取决于
+「已有旧链路当日 items（`raw_id` 为空）在新闸门下能不能正常 build」：
+
+> ⚠️ **旧链路写的 items 没有 `raw_id`** → 新链路的「raw 证据闸门」会把它们判为
+> 「绕过 raw→精选→published」而拒绝发布。所以**不能**拿一个已经有旧条目的日期直接跑新 build
+> 来验证主页（例如切换当天如果已经有旧链路发的当天条目，那一天的新 build 会以 raw 证据闸门失败退出）。
+
+**A（推荐）—— 在下一个**还没发布**的日期，手工完整跑一次新日常链路，成功后再切 reminder**
+
+```bash
+# 选一个尚未发布的日子（还没被旧链路发过的那一天），手工跑一遍完整的新链路：
+D=$(date -v+1d +%Y-%m-%d)          # macOS；Linux 用 date -d tomorrow +%F
+python3 scripts/pipeline.py fetch --date $D
+python3 fetch_aihot.py 24 --mode=both --json > /tmp/aihot.json
+python3 scripts/pipeline.py import-aihot --date $D --file /tmp/aihot.json
+python3 scripts/pipeline.py screen --date $D --verbose --json /tmp/screen.json
+#   → 人工从 screen 幸存里挑 3–5 条（IT桔子）+ 3–5 条（AIHOT），逐条写 sum/why，写成 samples/<D>.json
+python3 scripts/pipeline.py accept --date $D --file samples/$D.json
+python3 scripts/pipeline.py stats --date $D
+python3 scripts/build.py build --date $D          # 主页 + 当天归档 + 往期索引
+python3 scripts/build.py post --date $D > /tmp/post.txt   # 看看 post 文本长什么样
+#   ↑ 以上全部成功（build rc=0、闸门通过、post 正常出文本）之后，才去改 reminder（§3.3）
+```
+
+A 的含义：**这次切换就完成一次真实的端到端验证**，reminder 指向的是一条已经跑通过的链路。
+
+**B —— 本次只验证归档，主页留在旧版，下一次 fire 是首次生产验证**
+
+- §3.2 的四天重做 + `archive-only` 重建照做，但**不跑**当天的正常 build，主页继续是旧版；
+- 在 §3.3 里记一行：「主页的新链路首次验证 = 下一次 fire；失败则按 §3.5 回滚」；
+- 代价：reminder 切过去之后，第一次生产日才发现问题 → 必须准备好回滚路径（DB 备份 + revert 点已在 §1/§3.1 备好）。
+
+> 我建议 **A**：reminder 是最后一步，而 A 让「reminder 之前」就已经有一次成功的生产验证，
+> 与「reminder 最后」不冲突 —— A 只是把验证提前到切换之前的一次手工运行。
 
 ### 3.3 切日常 job（**整个切换的最后一步**）
 
@@ -169,7 +206,7 @@ raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> 
 
 ## 4. 切前检查清单（每项都要实测跑一遍）
 
-- [ ] `python3 tests/run_tests.py` → **26/26 passed**（分支上跑一次，merge 后再跑一次）
+- [ ] `python3 tests/run_tests.py` → **31/31 passed**（分支上跑一次，merge 后再跑一次）
 - [ ] `python3 scripts/pipeline.py migrate` 跑两次，结果一致（幂等）
 - [ ] `fetch` 之后 `items` 行数**不变**（只进 raw_candidates）
 - [ ] `accept` 前后 `items` 行数差 = 精选条数；一条不合格时**整批 0 条落库**且退出码非 0
@@ -187,7 +224,7 @@ raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> 
 - [ ] 在样稿上 `build` → 闸门通过、JS check 三行 OK（node --check 通过）、Archive page items = 5
 - [ ] 历史日 build 用 `--archive-only` → `index.html` byte-unchanged（主页日期不倒退）
 - [ ] 切 job 后**第一次日常发布**（当天日期、不带 --archive-only）→ 主页重建，头部日期 = 当天，
-      且主页里的 7/24–7/27 已是重做后的 23 条（7/5/5/6）
+      且主页里的 7/24–7/27 已是重做后的 22 条（7/5/4/6）
 - [ ] `why` 同时出现在 `index.html` / `archive/<date>.html` / post 文本里
 - [ ] `post` 文案里是「北京时间 (UTC+8)」，没有裸 `CST`
 - [ ] `git status` 干净；`.secrets/` 未被 stage

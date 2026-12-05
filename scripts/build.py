@@ -499,7 +499,10 @@ def fetch_status_errors(date_str):
             errs.append(f'抓取状态缺失（{src} · unknown）：{date_str} 没有抓取记录 —— '
                         f'先跑 pipeline.py fetch --date {date_str} 与 import-aihot')
         elif st[src][0] not in FETCH_STATUS_OK:
-            errs.append(f'抓取未通过（{src} · {st[src][0]}）：{st[src][1][:100]} —— '
+            hint = ''
+            if st[src][0] == 'running':
+                hint = '（抓取正在进行或上次跑挂了 —— 状态没落定，一律不放行）'
+            errs.append(f'抓取未通过（{src} · {st[src][0]}）{hint}：{st[src][1][:100]} —— '
                         f'不得发布；确要接受部分结果请重跑 fetch --allow-partial')
     return errs, st
 

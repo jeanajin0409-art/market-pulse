@@ -465,15 +465,23 @@ def t15_gate_blocks_url_dup_and_missing_raw(f):
 
 
 def t16_partial_fetch_is_not_success(f):
-    """抓取端点异常默认非零；--allow-partial 才降级，且失败端点被记录"""
+    """抓取异常默认非零；失败端点被记录；**token 全失不算「部分」**（--allow-partial 无效）。
+
+    2026-12-05 @Detong：token 都拿不到 = 当天一条 IT桔子 都没覆盖，这种「部分」没有意义，
+    必须一律 failed + rc=5。partial_allowed 只留给「至少一个端点成功」的部分抓取。
+    """
     f.migrate()
     env = dict(f.env)
-    env['DEALHOT_ITJUZI_API'] = 'http://127.0.0.1:9'      # 不可达 → 全部端点失败
+    env['DEALHOT_ITJUZI_API'] = 'http://127.0.0.1:9'      # 不可达 → 连 token 都取不到
     r = run([PIPE, 'fetch', '--date', '2026-07-24'], env)
     assert r.returncode != 0, '端点全失败时 fetch 必须非零退出'
     assert '抓取不完整' in r.stdout, f'应说明抓取不完整: {r.stdout}'
     r = run([PIPE, 'fetch', '--date', '2026-07-24', '--allow-partial'], env)
-    assert r.returncode == 0, '--allow-partial 才允许降级'
+    assert r.returncode == 5, '--allow-partial 对 token 全失无效（必须仍是 rc=5）'
+    conn = f.conn()
+    st = conn.execute("SELECT status FROM fetch_status WHERE date='2026-07-24' AND source='IT桔子'").fetchone()
+    conn.close()
+    assert st and st[0] == 'failed', f'token 失败的状态应是 failed：{st}'
     r = run([PIPE, 'stats', '--date', '2026-07-24', '--json'], f.env)
     assert 'last_fetch_errors' in r.stdout, 'stats 应报告上次抓取的失败端点'
     assert len(json.loads(r.stdout)['last_fetch_errors']) > 0, '失败端点应被记录'
@@ -823,6 +831,84 @@ def t25_delivery_samples_exist(f):
         assert (REPO / 'samples' / 'seed' / f'{name}.json').exists(), f'缺种子文件 {name}.json'
 
 
+def t26_stale_complete_cannot_mask_a_failed_retry(f):
+    """旧 complete 不能掩盖本次失败：命令开始即写 running，失败即 failed。
+    复现路径（@Detong 2026-12-05）：import-aihot 成功过一次 → 同日再 import 一个坏文件失败
+    → 状态若仍是旧的 complete，build 就会放行。"""
+    f.migrate()
+    day = '2026-12-05'
+    good = write_json(f.tmp / 'good.json', {'items': [
+        {'id': 'a1', 'title': '标题一', 'summary': '摘要', 'source': '测试', 'url': 'https://example.com/a',
+         'publishedAt': '2026-12-05T01:00:00Z', 'category': '产品', 'score': 80}]})
+    r = run([PIPE, 'import-aihot', '--date', day, '--file', good], f.env)
+    assert r.returncode == 0, f'第一次 import 应成功：{r.stdout}{r.stderr}'
+    conn = f.conn()
+    st = conn.execute("SELECT status FROM fetch_status WHERE date=? AND source='AIHOT'", (day,)).fetchone()
+    conn.close()
+    assert st and st[0] == 'complete', f'成功后状态应为 complete：{st}'
+    # 同日再跑一个坏文件 → 必须失败，且状态不能还停在 complete
+    bad = f.tmp / 'bad.json'
+    bad.write_text('[{"id": "a2", "title": "截断的 JSON')
+    r = run([PIPE, 'import-aihot', '--date', day, '--file', bad], f.env)
+    assert r.returncode != 0, '坏文件必须非零退出'
+    conn = f.conn()
+    st = conn.execute("SELECT status FROM fetch_status WHERE date=? AND source='AIHOT'", (day,)).fetchone()
+    conn.close()
+    assert st and st[0] != 'complete', f'失败后不得保留旧的 complete：{st}'
+    assert st and st[0] in ('failed', 'running'), f'失败后状态应是 failed/running：{st}'
+    # 闸门必须因此拒绝发布
+    f.seed_raw(day, '候选条目', 'https://example.com/b', status='selected')
+    f.seed_item(day, '候选条目', 'https://example.com/b', raw_id=1)
+    r = run([BUILD, 'build', '--date', day], f.env)
+    assert r.returncode != 0, '上一次成功过不代表这次可以发布'
+
+
+def t27_token_failure_is_never_partial(f):
+    """token 全失 = 当天没有任何 IT桔子 覆盖 → 不允许 partial，一律 rc=5 + failed。"""
+    f.migrate()
+    env = dict(f.env)
+    env['DEALHOT_ITJUZI_ENV'] = str(f.tmp / 'nonexistent.env')
+    env['ITJUZI_APPID'] = ''
+    env['ITJUZI_APPKEY'] = ''
+    r = run([PIPE, 'fetch', '--date', '2026-12-05', '--allow-partial'], env)
+    assert r.returncode == 5, f'token 失败必须 rc=5（哪怕给了 --allow-partial）：rc={r.returncode}'
+    conn = f.conn()
+    st = conn.execute("SELECT status FROM fetch_status WHERE date='2026-12-05' AND source='IT桔子'").fetchone()
+    conn.close()
+    assert st and st[0] == 'failed', f'token 失败的状态应是 failed：{st}'
+
+
+def t28_running_status_blocks_publish(f):
+    """抓取进行中（running）时不得发布 —— 状态没落定就放行等于没闸门。"""
+    f.migrate()
+    f.seed_raw('2026-12-05', '候选条目', 'https://example.com/a', status='selected')
+    f.seed_item('2026-12-05', '候选条目', 'https://example.com/a', raw_id=1)
+    f.mark_fetched('2026-12-05', 'IT桔子', 'running', '进行中（未完成）')
+    r = run([BUILD, 'build', '--date', '2026-12-05'], f.env)
+    assert r.returncode != 0, 'running 状态必须拒绝发布'
+    assert 'running' in (r.stdout + r.stderr), f'报错应说明是 running：{r.stdout}'
+
+
+def t29_stats_report_date_level_status(f):
+    """stats 必须报告**当日**两个来源的抓取状态（last_fetch_errors 是全局的，可能来自另一天）。"""
+    f.migrate()
+    day = '2026-12-05'
+    f.mark_fetched(day, 'IT桔子', 'complete', '12 条候选')
+    f.mark_fetched(day, 'AIHOT', 'partial_allowed', 'merger: HTTP 500')
+    r = run([PIPE, 'stats', '--date', day, '--json'], f.env)
+    assert r.returncode == 0, f'stats 应成功：{r.stdout}{r.stderr}'
+    payload = json.loads(r.stdout)
+    fs = payload.get('fetch_status') or {}
+    assert set(fs) == {'IT桔子', 'AIHOT'}, f'stats --json 应含两个来源的当日状态：{fs}'
+    assert fs['IT桔子']['status'] == 'complete', fs
+    assert fs['AIHOT']['status'] == 'partial_allowed', fs
+    assert 'merger' in fs['AIHOT']['detail'], fs
+    r = run([PIPE, 'stats', '--date', day], f.env)
+    assert '当日抓取状态' in r.stdout, f'人类可读输出也要显示当日状态：{r.stdout}'
+    assert 'partial_allowed' in r.stdout, r.stdout
+
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -851,6 +937,10 @@ TESTS = [
     ('抓取状态 unknown 阻塞发布', t23_unknown_fetch_status_blocks_publish),
     ('seed-raw/screen 的 date 必填与完整性错误', t24_seed_raw_requires_date_and_items_key),
     ('交付样稿文件确实存在', t25_delivery_samples_exist),
+    ('旧 complete 不能掩盖本次失败', t26_stale_complete_cannot_mask_a_failed_retry),
+    ('token 失败不算 partial', t27_token_failure_is_never_partial),
+    ('running 状态阻塞发布', t28_running_status_blocks_publish),
+    ('stats 报告当日抓取状态', t29_stats_report_date_level_status),
 ]
 
 

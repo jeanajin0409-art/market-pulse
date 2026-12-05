@@ -440,16 +440,17 @@ def insert_candidates(rows):
 
 
 def cmd_fetch(args):
+    # 开始即写 running：旧的 complete 立刻失效，闸门在本命令跑完前不放行
+    fetch_status_start(args.date, 'IT桔子')
     try:
         token = itjuzi_token()
     except Exception as e:
+        # token 拿不到 = **一条 IT桔子 都没覆盖**，不能算「部分抓取」→ 一律失败
         print(f'✗ 抓取不完整：取 token 失败（{e}）')
         _record_fetch_errors([f'token: {e}'])
         record_fetch_status(args.date, 'IT桔子', 'failed', f'token: {e}')
-        if not args.allow_partial:
-            return 5
-        print('   → 已用 --allow-partial：接受空结果（失败端点已记入 meta.fetch_errors）')
-        return 0
+        print('   → token 全失等于当天没有任何 IT桔子 覆盖，不接受部分结果（--allow-partial 对此无效）')
+        return 5
     target = args.date
     d0 = datetime.strptime(target, '%Y-%m-%d')
     d_prev = (d0 - timedelta(days=1)).strftime('%Y-%m-%d')
@@ -466,7 +467,8 @@ def cmd_fetch(args):
         ('news', 'news/get_spider_news_list_v2', (1,), (1,)),
     ]
     all_rows, errors, warnings = [], [], []
-    for kind, path, patterns, orders in endpoints:
+    try:
+      for kind, path, patterns, orders in endpoints:
         got = []
         for pattern in patterns:
             wins = windows_dp1 if pattern == 1 else windows_dp2
@@ -491,6 +493,10 @@ def cmd_fetch(args):
             seen.add(key)
             all_rows.append(norm)
         print(f'  {kind:11s} 原始 {n_raw:4d} 条 → 事件日=={target} 且去重后 {len(seen):3d} 条')
+    except Exception as e:
+        record_fetch_status(args.date, 'IT桔子', 'failed', f'抓取异常：{e}')
+        print(f'✗ 抓取异常：{e}')
+        raise
     added, existed = insert_candidates(all_rows)
     print(f'\n✓ raw_candidates 新增 {added}，已存在 {existed}（DB: {DB_PATH}）')
     if warnings:
@@ -548,7 +554,14 @@ FETCH_SOURCES = ('IT桔子', 'AIHOT')
 
 
 def record_fetch_status(date_str, source, status, detail=''):
-    """记录某日某来源的抓取完整性状态。"""
+    """记录某日某来源的抓取完整性状态。
+
+    状态机（2026-12-05 @Detong 对抗测试两次指出）：
+      · 命令**开始时**必须先写 `running`（闸门不放行 running），
+        否则上一次留下的 `complete` 会掩盖本次失败 —— 这就是「旧 complete 掩盖新失败」的绕过。
+      · 整条命令成功后，才覆盖成 complete / partial_allowed / archived。
+      · 任何解析、插入、网络、文件异常 → `failed`，且**不得保留旧的成功状态**。
+    """
     conn = get_conn()
     conn.execute(FETCH_STATUS_TABLE)
     conn.execute('''INSERT OR REPLACE INTO fetch_status (date, source, status, detail, updated_at)
@@ -556,6 +569,11 @@ def record_fetch_status(date_str, source, status, detail=''):
                  (date_str, source, status, detail, now_iso()))
     conn.commit()
     conn.close()
+
+
+def fetch_status_start(date_str, source):
+    """命令开始：先把状态置为 running（旧的成功状态立刻失效）。"""
+    record_fetch_status(date_str, source, 'running', '进行中（未完成）')
 
 
 def read_fetch_status(date_str):
@@ -576,6 +594,16 @@ def cmd_import_aihot(args):
     publishedAt 是 UTC → 事件日期按北京时间 (UTC+8) 计算，避免北京时间 00:00–07:59
     的条目被归到前一天。
     """
+    fetch_status_start(args.date, 'AIHOT')
+    try:
+        return _cmd_import_aihot(args)
+    except Exception as e:
+        record_fetch_status(args.date, 'AIHOT', 'failed', f'import 异常：{e}')
+        print(f'✗ import-aihot 失败：{e}')
+        raise
+
+
+def _cmd_import_aihot(args):
     data = json.loads(Path(args.file).read_text())
     if isinstance(data, dict):
         data = data.get('items') or []
@@ -784,7 +812,10 @@ def screen_candidate(row):
     else:
         passed = False
         # 聚合日报（一条里塞多件事）直接排除
-        if any(m in title for m in AGGREGATE_MARKERS) or '｜' in title or '丨' in title:
+        # 聚合日报：一句话里塞多件事。判据 = 有 '｜'/'丨'，或**两个以上**「；」
+        # （正常单条新闻最多一个分号；三个分号就是三件事的合集）
+        if (any(m in title for m in AGGREGATE_MARKERS) or '｜' in title or '丨' in title
+                or title.count('；') >= 2):
             reasons.append('聚合日报/盘点标题（一条多件事，不能当一条新闻）')
         elif any(m in title for m in MARKET_COMMENTARY_MARKERS):
             reasons.append('股价/盘面评论（不是一级市场动态）')
@@ -814,7 +845,10 @@ def screen_candidate(row):
 
     if kind == 'aihot':
         # AIHOT 已经是编辑精选流，硬筛只负责剔除「聚合日报」与「盘面评论」两类垃圾
-        if any(m in title for m in AGGREGATE_MARKERS) or '｜' in title or '丨' in title:
+        # 聚合日报：一句话里塞多件事。判据 = 有 '｜'/'丨'，或**两个以上**「；」
+        # （正常单条新闻最多一个分号；三个分号就是三件事的合集）
+        if (any(m in title for m in AGGREGATE_MARKERS) or '｜' in title or '丨' in title
+                or title.count('；') >= 2):
             passed = False
             reasons.append('聚合日报/盘点标题（一条多件事，不能当一条新闻）')
         elif any(m in title for m in MARKET_COMMENTARY_MARKERS):
@@ -994,6 +1028,16 @@ def cmd_screen(args):
 #   hist.json: {"date": "...", "items": [{"source","source_id","title","url","summary","category","score"}]}
 
 def cmd_seed_raw(args):
+    fetch_status_start(args.date, 'AIHOT')
+    try:
+        return _cmd_seed_raw(args)
+    except Exception as e:
+        record_fetch_status(args.date, 'AIHOT', 'failed', f'seed-raw 异常：{e}')
+        print(f'✗ seed-raw 失败：{e}')
+        raise
+
+
+def _cmd_seed_raw(args):
     payload = json.loads(Path(args.file).read_text())
     if not isinstance(payload, dict) or 'items' not in payload:
         print('✗ 种子文件需要 {"date": "...", "items": [...]}（items 可以是空数组，'
@@ -1522,6 +1566,16 @@ def cmd_stats(args):
             fetch_errors = json.loads(row[0])
     except (sqlite3.Error, ValueError):
         pass
+    # 当日两个来源的抓取状态（**闸门读的就是这个**；last_fetch_errors 是全局的，可能来自另一天）
+    day_status = {}
+    try:
+        for src, st, det in c.execute(
+                'SELECT source, status, detail FROM fetch_status WHERE date = ?', (d,)).fetchall():
+            day_status[src] = {'status': st, 'detail': det or ''}
+    except sqlite3.Error:
+        day_status = {}
+    for src in FETCH_SOURCES:
+        day_status.setdefault(src, {'status': 'unknown', 'detail': '没有抓取状态记录'})
     conn.close()
 
     report = {
@@ -1539,6 +1593,7 @@ def cmd_stats(args):
         'cross_day_duplicate_titles': [{'title': t, 'days': n} for t, n in dup_rows],
         'field_failures': field_fail,
         'last_fetch_errors': fetch_errors,
+        'fetch_status': day_status,
     }
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -1556,6 +1611,10 @@ def cmd_stats(args):
     for t, n in dup_rows[:5]:
         print(f'    ×{n} {t[:50]}')
     print(f'published 字段失败   : {field_fail}')
+    print('当日抓取状态       : ' + ' / '.join(f'{k}={v["status"]}' for k, v in sorted(day_status.items())))
+    for k, v in sorted(day_status.items()):
+        if v['detail']:
+            print(f'    {k}: {v["detail"][:90]}')
     if fetch_errors:
         print('上次抓取失败端点   : ' + ' / '.join(fetch_errors))
     return 0

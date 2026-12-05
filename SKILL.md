@@ -116,7 +116,7 @@ raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 **空 `items` 也不算成功**（退出码 2，0 条落库）；
 被拒的候选会持久化 `status=rejected` + `note`。改完想重新收录，先 `python3 scripts/pipeline.py reset --date <D>`。
 
-**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**26 类场景**，无第三方依赖），
+**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**31 类场景**，无第三方依赖），
 其中包含正样本（6/18、6/24）/ 反样本（7/24–7/27 旧版）/ 重做样稿的三组回归。
 
 `build.py build` 的输出必须逐行看：`✓ 发布闸门通过` + 五类统计 + `index.html written` / `archive/<D>.html written` / `archive/index.html updated` / 两行 `JS check ... OK` / `Main page items: N` / `Archive page items: N`。
@@ -473,10 +473,12 @@ python3 scripts/pipeline.py replace --from 2026-07-24 --to 2026-07-27 \
 |---|---|---|---|---|
 | 2026-07-24 | 129 | 7 | ai×5 / minority / ipo | AIHOT 4 条来自 repo 归档页（`seed-raw`），IT桔子/快讯 3 条按事件日重抓 |
 | 2026-07-25 | 53 | 5 | ai×4 / bigtech | **当天源站零投资事件披露**（星期六）→ 一条「融资」都没有，是事实不是漏抓；两条改用官方一手来源（NVIDIA 官方公告 / Anthropic 官方发布页） |
-| 2026-07-26 | 52 | 5 | ai×2 / frontier×2 / minority | |
+| 2026-07-26 | 52 | 4 | ai / frontier×2 / minority | 三星×博通那条与 7/25 的谅解备忘录是**同一件事**（跨日重复，移除）；另两条候选是花边与分析稿 → **只 4 条，不凑数** |
 | 2026-07-27 | 137 | 6 | ai×2 / minority×2 / ipo / frontier | |
 | 2026-12-04 | 152 | 9 | ai×5 / minority×2 / frontier×2 | 最新日期样稿（两类源都有） |
 | 2026-12-05 | 34 | 5 | bigtech×3 / ai×2 | 最新日期样稿（IT桔子 当天无披露 → AIHOT 单边） |
+
+四天合计 **22 条（7/5/4/6）**。
 
 **与旧样稿的差别（旧样稿是反样本）**：
 - 旧版每天 20 条 IT桔子 自动条目，url 兜底成 `https://www.itjuzi.com/`（首页）、摘要写成
