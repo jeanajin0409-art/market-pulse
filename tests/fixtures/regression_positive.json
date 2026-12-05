@@ -1,0 +1,328 @@
+{
+ "positive": {
+  "2026-06-18": [
+   {
+    "date": "2026-06-18",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "零重力飞机工业完成 5 亿元人民币 B 轮融资（合肥产投+合肥创新投资领投）",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "合肥本地国资联手押注 eVTOL：零重力飞机工业完成 5 亿元 B 轮，由合肥产投、合肥创新投资联合领投。低空经济 + 城市空中出行赛道的国资样板。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向（**对你持仓 TXN 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "中科优材完成 2 亿元人民币 Pre-A 轮（合肥产投领投）",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "中科优材（先进材料赛道）获 2 亿元 Pre-A 轮，合肥产投继续加码。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "芯生视界完成种子轮融资（经纬创投领投）",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "经纬创投领投芯生视界种子轮（半导体/集成电路方向），硬科技早期布局持续。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT桔子",
+    "cat": "ipo",
+    "title": "圣邦股份、领益智造、中科闻歌等多家公司完成港股 IPO 基石轮",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "港股 IPO 基石轮密集：领益智造 31.89 亿港元、圣邦股份 22.96 亿港元、MERDEKA GOLD 11.91 亿港元、中科闻歌 $3,100 万；港股一级市场显著回暖，半导体 + 制造 + 资源三线齐发。",
+    "why": "退出信号：可能预示 AI 链 IPO 窗口打开，利好 AGIX/451.HK 上市预期",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "X：Yuchen Jin",
+    "cat": "ai",
+    "title": "AI 传奇 Noam Shazeer 再次离开 Google，加入 OpenAI",
+    "url": "https://x.com/Yuchenj_UW/status/2067401895178817999",
+    "sum": "两年前 Google 刚花 27 亿美元请回的 Transformer 作者之一 Noam Shazeer 已离开 Gemini 团队，重回 OpenAI。Gemini 工程线受挫，对 OpenAI 是重大人才胜利。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 GOOGL 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "X：Kim",
+    "cat": "bigtech",
+    "title": "Anthropic 与 DeepMind CEO 联合呼吁 G7 组建 AI 联盟，明确将中国排除在外",
+    "url": "https://x.com/kimmonismus/status/2067310431669223425",
+    "sum": "Dario Amodei（Anthropic）与 Demis Hassabis（DeepMind）在 G7 闭门会上共同主张，以前沿模型与硬件（含芯片）访问权为筹码，将中国排除在全球 AI 规则之外。被评论为高技术冷战开端。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）（**对你持仓 VST 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "X：Jim Fan",
+    "cat": "ai",
+    "title": "NVIDIA GEAR 实验室发布 ENPIRE：8 个 Codex 智能体自主控制 8 台机器人完成物理实验",
+    "url": "https://x.com/DrJimFan/status/2067283904986517866",
+    "sum": "ENPIRE 是首个物理世界自主研究系统：8 个 Codex 智能体控制 8 台机器人，硬件安全采用硬运动极限切断与扭矩受限夹爪；离线冻结奖励函数防作弊；按 MRU/MTU/GPU 利用率评估效率。自主完成扎带、整理细针、安装 GPU 等高精度任务。系统将开源。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 VST 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "MarkTechPost",
+    "cat": "ai",
+    "title": "Vercel 开源 AI 智能体框架 Eve：每个智能体就是一个文件目录",
+    "url": "https://www.marktechpost.com/2026/06/17/vercel-releases-eve",
+    "sum": "Vercel 开源 Eve（Apache-2.0）：文件系统优先设计，每个智能体 = 一个磁盘目录，结构直接映射模型/指令/工具/技能/子智能体，无需注册代码。内置持久执行、沙箱、人机审批、MCP/OpenAPI、多通道、OpenTelemetry 追踪。Vercel 内部已跑上百个智能体（d0 月 3 万查询、Lead Agent 年费 $5K/回报 32x、Vertex 自主解决 92% 工单）。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "Yuchen Jin",
+    "cat": "ai",
+    "title": "Omnigent 开源：Databricks Matei Zaharia 团队打造的 AI 智能体团队元框架",
+    "url": "https://x.com/Yuchenj_UW/status/2067273020352380950",
+    "sum": "Databricks AI 团队（含 Matei Zaharia 本人）开源 Omnigent：在一个会话中同时跑 Claude Code、Codex、Cursor、Pi 等多个智能体。灵感来自 Databricks 内部开发工具。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 VST 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "Hacker News",
+    "cat": "ai",
+    "title": "泄露文件显示 OpenAI 2025 净亏损约 390 亿美元，研发成本 192 亿",
+    "url": "https://arstechnica.com/ai/2026/06/leaked-financial-docs-show-openai-is-losing-billions-of-dollars-a-year",
+    "sum": "OpenAI 2025 营收 130.7 亿美元（同比 2024 37 亿大幅增长），但 R&D 191.8 亿（含向微软付 105.9 亿）、推理算力 75 亿、销售营销 57.3 亿、运营亏损 209.2 亿；净亏损约 390 亿（扣 300 亿一次性会计调整后约 80 亿）。3 月获 1220 亿融资估值 8520 亿；ChatGPT 周活 9 亿+，付费 5000 万。已关闭 Sora 视频模型并削减非核心业务。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT之家",
+    "cat": "bigtech",
+    "title": "苹果库克：AI 浪潮引发存储芯片价格暴涨，iPhone 涨价已不可避免",
+    "url": "https://www.ithome.com/0/965/694.htm",
+    "sum": "苹果 CEO 库克确认 AI 算力需求挤压消费电子存储芯片供应，2024 年以来内存/存储价格已翻 4 倍，涨势预计延续到 2027；摩根士丹利预测今年美智能手机与 PC 价格上涨 15%，iPhone 18 Pro 或需加价 270 美元；苹果已上调 Mac Mini 起售价。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）（**对你持仓 MRVL, 451.HK 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "X：Yuchen Jin",
+    "cat": "ai",
+    "title": "Matt Pocock 开源 skills v1：技能描述 Token 成本降低 63%",
+    "url": "https://x.com/AYi_AInotes/status/2067327021005656135",
+    "sum": "TypeScript 工具作者 Matt Pocock 开源 skills v1：把技能分为模型可调用与用户可调用两类，新增 /codebase-design、/domain-modeling、/grilling、/ask-matt 路由；整体把 prompt 从咒语拆解为纪律性流程，技能描述 Token 砍 63%。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT之家",
+    "cat": "bigtech",
+    "title": "阿里云发布开放式世界模型 HappyOyster 1.0：一句话生成可实时交互数字世界",
+    "url": "https://www.ithome.com/0/965/652.htm",
+    "sum": "阿里云发布 HappyOyster 1.0（快乐生蚝）：原生多模态 + 音视频联合生成，支持生成过程中持续接收用户指令并实时改画面。两种玩法：实时导演（改写故事/虚拟男友）和世界探索（自由漫游/滑板/翼装/骑马/打怪）。4 月已内测，6/17-7/17 官网不定时掉落体验积分。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）（**对你持仓 MRVL, GOOGL 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "TechCrunch",
+    "cat": "bigtech",
+    "title": "Google 99 美元 Gemini 智能音箱开启预售，AI 重塑智能家居入口",
+    "url": "https://techcrunch.com/2026/06/17/google-bets-on-gemini-to-reinvent-the-smart-home-speaker",
+    "sum": "Google Home Speaker 售价 $99.99，支持自然语言请求+多步指令+中途纠正+连续对话+10 种新声音。高级 AI 功能需 Google Home Premium 订阅（月 $10 / 年 $100），含 Gemini Live 自由对话、Nest 摄像头活动摘要。即日起预售，本月发货。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）（**对你持仓 GOOGL 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "Hacker News",
+    "cat": "ai",
+    "title": "Wolfram Mathematica 15 发布：内置 AI 助手，符号音乐/千兆字节级笔记本",
+    "url": "https://writings.stephenwolfram.com/2026/06/launching-version-15-of-wolfram-language-mathematica-built-in-useful-ai-lots-of-new-core-functionality",
+    "sum": "Wolfram 38 年后首次大版本：每个笔记本内置 AI 助手，新增符号音乐系统、大规模时间序列、分类数据计算、ModelFit 超函数、CUDA 外部函数、GPU 计算服务。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 AGIX 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT之家",
+    "cat": "bigtech",
+    "title": "中国加紧筹建世界人工智能合作组织（总部拟上海）",
+    "url": "https://www.ithome.com/0/965/248.htm",
+    "sum": "中国政府倡议成立世界人工智能合作组织，践行多边主义/弥合数字鸿沟/普惠发展。总部拟上海。同日 2025 世界 AI 大会发表《人工智能全球治理行动计划》。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-18",
+    "src": "IT之家",
+    "cat": "ai",
+    "title": "OpenAI 2026 Q1 现金消耗 37 亿美元，超同期收入一半；估值最高 1 万亿美元",
+    "url": "https://www.ithome.com/0/965/335.htm",
+    "sum": "OpenAI 2026 Q1 现金消耗 37 亿美元（同期收入 57 亿），研发与规模化投入持续加码。已在美国保密递交 IPO 申请，最早 9 月完成，估值最高 $1 万亿。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   }
+  ],
+  "2026-06-24": [
+   {
+    "date": "2026-06-24",
+    "src": "Ars Technica：AI（RSS）",
+    "cat": "ai",
+    "title": "Oracle 因 AI 应用裁员 21000 人，债务驱动云基础设施投资",
+    "url": "https://arstechnica.com/ai/2026/06/oracles-21000-layoffs-hel",
+    "sum": "Oracle 宣布裁员 21000 人——AI 自动化是企业 IT 转型主因；同时 Oracle 通过发债融资数百亿美元投入云基础设施，与 AWS/Azure 在 AI Cloud 赛道直接竞争。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 MRVL, GOOGL 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "Artificial Intelligence News（RSS）",
+    "cat": "ai",
+    "title": "五眼联盟警告：AI 网络威胁数月内将影响普通用户",
+    "url": "https://www.artificialintelligence-news.com/news/five-eyes-ai-cyber-threat",
+    "sum": "美英加澳新五国情报联盟发布联合警告：AI 驱动的网络攻击（深度伪造、自动化钓鱼、AI 漏洞挖掘）将在未来数月内开始影响普通消费者和中小企业。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 MRVL 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "X：Sky Computing Lab (@haoailab)",
+    "cat": "ai",
+    "title": "FastWan-QAD：单卡 5090 上 1.8 秒生成 5 秒视频",
+    "url": "https://x.com/haoailab/status/2069493820732170695",
+    "sum": "Sky Computing Lab 开源 FastWan-QAD 视频生成模型——单张 RTX 5090 消费级显卡 1.8 秒生成 5 秒 1080p 视频，速度比 Wan2.1 快 10 倍以上。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "Hugging Face：Blog（RSS）",
+    "cat": "ai",
+    "title": "IBM 开源 CUGA：轻量级智能体框架，附 20+ 单文件示例应用",
+    "url": "https://huggingface.co/blog/ibm-research/cuga-apps",
+    "sum": "IBM Research 开源 CUGA（Configuration Understanding & General Agent）——轻量级 agent 框架，专注企业配置管理与多步推理，附带 20+ 单文件示例应用。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 VST 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "Mistral AI：News（网页）",
+    "cat": "ai",
+    "title": "Mistral OCR 4：多模态文档解析升级，长上下文处理能力扩展",
+    "url": "https://mistral.ai/news/ocr-4",
+    "sum": "Mistral 发布 OCR 4——支持 100+ 种语言、多列布局、表格解析、长上下文文档；推理速度比 OCR 3 提升 40%，对企业 RAG/文档自动化是关键升级。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "Hacker News 热门（buzzing.cc 中文翻译）",
+    "cat": "ai",
+    "title": "Stanford 研究：AI 招聘工具存在种族偏见，黑人申请者遭系统性排斥",
+    "url": "https://hai.stanford.edu/news/ai-hiring-tools-can-yield-racial-bias-and-systemic-rejection",
+    "sum": "Stanford HAI 大规模实地研究覆盖 340 万人 / 400 万份申请 / 150 雇主：AI 招聘工具对黑人申请者系统性排斥 26%、亚裔 15%；多数雇主依赖同一第三方算法形成“算法单一文化”。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "X：Krea AI (@krea_ai)",
+    "cat": "ai",
+    "title": "Krea 2 技术报告正式发布：实时可控图像/视频生成",
+    "url": "https://x.com/krea_ai/status/2069473417804591191",
+    "sum": "Krea AI 发布 Krea 2 技术报告——实时可控图像生成、风格迁移、视频关键帧编辑；主打“创作者友好”的低延迟交互。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "X：Runway (@runwayml)",
+    "cat": "ai",
+    "title": "Runway 推出 Seedance 4K / Seedance Mini / Kling 3.0 Turbo 三款模型",
+    "url": "https://x.com/runwayml/status/2069535148450705517",
+    "sum": "Runway 同步上线三款视频生成模型：Seedance 4K（高分辨率）、Seedance Mini（轻量快版）、Kling 3.0 Turbo（快手可灵加速版）——“全球最佳模型，一处可用”。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "IT之家（RSS）",
+    "cat": "ai",
+    "title": "网易有道开源 Confucius4-TTS：14 语种跨语种无口音语音克隆",
+    "url": "https://www.ithome.com/0/967/636.htm",
+    "sum": "网易有道发布并开源 Confucius4-TTS——支持 14 种语言的跨语种无口音语音克隆；模型权重与训练数据全部开源。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 AGIX 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "公众号：火山引擎",
+    "cat": "ai",
+    "title": "豆包音频生成模型 1.0 发布，重新定义 AI 音频创作",
+    "url": "https://mp.weixin.qq.com/s/iL0uyUjOMUEfudeuDP6wQQ",
+    "sum": "字节跳动火山引擎发布豆包音频生成模型 1.0——支持音乐生成、音效设计、语音克隆、配音四合一；面向创作者与企业。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "IT桔子",
+    "cat": "ipo",
+    "title": "星源材质港交所 IPO 上市，募资 13.4 亿港元加码锂电隔膜",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "锂电池隔膜龙头星源材质港交所主板上市，募资 13.4 亿港元——A+H 双重上市格局落地，资金用于欧洲基地扩产 + 干法/湿法隔膜产能。",
+    "why": "退出信号：可能预示 AI 链 IPO 窗口打开，利好 AGIX/451.HK 上市预期",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "IT桔子",
+    "cat": "ipo",
+    "title": "华健未来港交所上市：11.1 亿港元募资，自身免疫 + 代谢双线",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "临床阶段生物科技公司华健未来港交所上市，募资 11.1 亿港元——核心产品 HJ787/HJ178/HJ891 聚焦自身免疫 / 代谢 / 肿瘤学三大领域，均为国产 1 类新药。",
+    "why": "退出信号：可能预示 AI 链 IPO 窗口打开，利好 AGIX/451.HK 上市预期",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "Groq 获 6.5 亿美元战略投资，加速 AI 推理芯片产能扩张",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "AI 推理芯片公司 Groq 完成 6.5 亿美元（约 47 亿人民币）战略融资——单芯片 400TOP/s 性能、8TOP/s/W 能效，对标 Google TPU；资金将用于 LPU 产能扩张与下一代架构研发。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向（**对你持仓 GOOGL 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "光轮智能完成 10 亿元战略融资：仿真 + 合成数据驱动机器人落地",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "机器人仿真与合成数据公司光轮智能完成新一轮 10 亿元人民币战略融资——提供 Sim2Real 全流程服务，覆盖数据采集 / 策略训练 / 仿真评测 / 部署。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向（**对你持仓 AGIX 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-06-24",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "Meta 9 亿美元战略投资印度金融科技公司 Cred",
+    "url": "https://www.itjuzi.com/investevent",
+    "sum": "印度会员制信用卡支付平台 Cred 完成 Meta 9 亿美元（约 65 亿人民币）战略投资——Cred 是印度 UPI / 信用卡账单支付龙头，月活过亿；Meta 入局意在 WhatsApp Pay 印度市场拓展。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   }
+  ]
+ }
+}

@@ -598,10 +598,37 @@ RELEVANCE_KEYWORDS = [
     '操作系统', '基础软件', '工业软件', '光通信', '光模块', '数据中心', '液冷', '数控',
 ]
 
-# 交易/资本动作关键词（快讯要过这关才算「一条 deal」而不是普通新闻）
+# 交易/资本动作关键词
 DEAL_KEYWORDS = [
     '融资', '轮', '上市', 'IPO', '递表', '挂牌', '收购', '并购', '投资', '增资',
-    '估值', '募资', '定增', '配售', '控股', '合资', '分拆', '独家',
+    '估值', '募资', '定增', '配售', '控股', '合资', '分拆',
+]
+
+# 产品 / 模型发布类（页面的 ai 板块要覆盖「产品、模型/技术」，不能只收交易）
+PRODUCT_KEYWORDS = [
+    '发布', '推出', '上线', '开源', '首发', '亮相', '开售', '迭代', '升级', '正式',
+    '模型', '版本', '内测', '公测',
+]
+
+# 政策 / 监管类
+POLICY_KEYWORDS = [
+    '政策', '监管', '反垄断', '处罚', '法案', '标准', '管制', '关税', '审查', '禁令',
+    '备案', '登记', '出口', '反内卷',
+]
+
+# 供应链 / 产能 / 合作类（AI 产业链的重要信号）
+SUPPLY_KEYWORDS = [
+    '供应链', '产能', '订单', '供货', '采购', '合作', '签署', '协议', '中标', '授权',
+    '量产', '交付', '建厂', '工厂',
+]
+
+# 聚合日报/盘点类标题 —— 一条里塞多件事，不能当一条新闻收录
+AGGREGATE_MARKERS = ['早知道', '一图', '盘点', '汇总', '合集', '早报', '晚报', '午间']
+
+# 股价/盘面评论 —— 不是一级市场动态
+MARKET_COMMENTARY_MARKERS = [
+    '股价', '跌至', '大涨', '暴跌', '目标价', '投资评级', '盘中', '收盘', '开盘',
+    '涨停', '跌停', '市值蒸发',
 ]
 
 
@@ -694,17 +721,35 @@ def screen_candidate(row):
         if not passed:
             reasons.append('金额不足门槛、无知名机构、题材相关但只是早期轮')
     else:
-        if not deal_kw:
-            reasons.append('不是交易/资本动作类')
-        if not party and not rel:
+        passed = False
+        # 聚合日报（一条里塞多件事）直接排除
+        if any(m in title for m in AGGREGATE_MARKERS) or '｜' in title or '丨' in title:
+            reasons.append('聚合日报/盘点标题（一条多件事，不能当一条新闻）')
+        elif any(m in title for m in MARKET_COMMENTARY_MARKERS):
+            reasons.append('股价/盘面评论（不是一级市场动态）')
+        elif not (party or rel):
             reasons.append('主体既非知名公司也非 AI/硬科技公司')
-        passed = bool(deal_kw) and (bool(party) or bool(rel))
-        if passed:
+        else:
+            kinds = []
+            if deal_kw:
+                kinds.append(f'交易/资本动作（{deal_kw}）')
+            prod = next((k for k in PRODUCT_KEYWORDS if k in title), None)
+            if prod:
+                kinds.append(f'产品/模型（{prod}）')
+            pol = next((k for k in POLICY_KEYWORDS if k in title), None)
+            if pol:
+                kinds.append(f'政策/监管（{pol}）')
+            sup = next((k for k in SUPPLY_KEYWORDS if k in title), None)
+            if sup:
+                kinds.append(f'供应链/合作（{sup}）')
+            if not kinds:
+                reasons.append('既非交易/资本动作，也非产品、模型、政策或供应链事件')
             if party:
                 flags.append(f'知名主体（{party}）')
             if rel:
                 flags.append(f'AI/硬科技相关（{rel}）')
-            flags.append(f'交易动作（{deal_kw}）')
+            flags.extend(kinds)
+            passed = bool(kinds)
 
     # 建议分（rubric：90+ 改变格局 / 80-89 十亿美元级 / 70-79 数亿美元 / 60-69 补充）
     score = 68
@@ -844,6 +889,57 @@ def cmd_screen(args):
         }, ensure_ascii=False, indent=1))
         print(f'\n→ {args.json}')
     conn.close()
+    return 0
+
+
+# ---------------------------------------------------------------- seed-raw（历史候选回填）
+# 场景：AIHOT 的接口**无法回溯**（只有 24h / 7d 窗口），某一天的历史条目抓不回来；
+#       IT桔子 也不能保证每一天都还能按事件日查到（周日的披露量常常是 0）。
+# 这时唯一诚实的来源是 **repo 里的历史归档页**（当天真的发过的条目，带原文链接与当时的摘要）。
+# 本命令把这些条目登记成 raw_candidates（status='candidate'），
+# 让它们走和正常候选**完全相同**的 screen → accept → build 链路 —— 不绕过闸门，也不编造。
+#
+# 用法：
+#   python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file hist.json
+#   hist.json: {"date": "...", "items": [{"source","source_id","title","url","summary","category","score"}]}
+
+def cmd_seed_raw(args):
+    payload = json.loads(Path(args.file).read_text())
+    items = payload.get('items') if isinstance(payload, dict) else payload
+    if not isinstance(items, list) or not items:
+        print('✗ 种子文件里没有 items')
+        return 2
+    rows = []
+    for it in items:
+        title = (it.get('title') or '').strip()
+        url = (it.get('url') or '').strip()
+        if not title or not url.startswith('http'):
+            print(f'  ✗ 跳过（缺标题或 URL）：{title[:40]}')
+            continue
+        src = (it.get('source') or 'AIHOT').strip()
+        source_id = str(it.get('source_id') or '').strip()
+        d = args.date
+        rows.append({
+            'source': src,
+            'source_id': source_id,
+            'url': url,
+            'event_date': d,
+            'published_at': it.get('published_at') or '',
+            'title': title,
+            'summary': (it.get('summary') or '').strip(),
+            'category': (it.get('category') or '').strip(),
+            'score': it.get('score'),
+            'round_name': '',
+            'amount': '',
+            'parties': '',
+            'content_hash': content_hash(src, title, '', '', []),
+            'event_hash': event_hash('', '', '', [], url, False),
+            'subject': (it.get('subject') or '').strip(),
+            'raw_json': json.dumps(it, ensure_ascii=False),
+        })
+    added, existed = insert_candidates(rows)
+    print(f'✓ 历史种子候选：新增 {added}，已存在 {existed}（{args.date}）')
+    print('   提醒：这些条目只登记为候选，仍要过 screen 硬筛 + accept 闸门才能发布。')
     return 0
 
 
@@ -1384,6 +1480,10 @@ def main():
     sc.add_argument('--json', help='把通过的候选写成 JSON（供编辑写 sum/why 用）')
     sc.add_argument('--verbose', action='store_true', help='同时打印被拦下的候选与原因')
     sc.set_defaults(func=cmd_screen)
+    sr = sub.add_parser('seed-raw', help='把 repo 历史归档里的条目登记成候选（AIHOT 无法回溯时的唯一诚实来源）')
+    sr.add_argument('--date', help='Date in YYYY-MM-DD (default: today Beijing)')
+    sr.add_argument('--file', required=True, help='历史条目 JSON')
+    sr.set_defaults(func=cmd_seed_raw)
     li = sub.add_parser('list', help='列出当天候选')
     li.add_argument('--date', required=True)
     li.set_defaults(func=cmd_list)

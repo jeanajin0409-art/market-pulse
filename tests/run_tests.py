@@ -19,6 +19,7 @@
 用法：python3 tests/run_tests.py
 """
 import json
+import re
 import os
 import shutil
 import sqlite3
@@ -550,6 +551,124 @@ def t15_aihot_fetch_curl_fail_closed(f):
         fa.subprocess.run = orig
 
 
+
+# ────────────────────────────────────────────────────────────── 回归：正样本 / 反样本 / 重做样稿
+def _load_module(path, name):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+BUILD_MOD = _load_module(REPO / 'scripts' / 'build.py', 'dealhot_build_for_tests')
+PIPE_MOD = _load_module(REPO / 'scripts' / 'pipeline.py', 'dealhot_pipeline_for_tests')
+
+
+def field_gate_errors(items):
+    """用**闸门自己的常量**跑一遍字段闸门（CDATA / 未解析轮次 / 聚合标题 / 缺 url /
+    首页 url / sum 过短 / why 为空 / 股票买卖话术 / 批量同分）。
+    返回错误列表 —— 空列表 = 这批条目形状合格。"""
+    import urllib.parse
+    from collections import Counter
+    errs = []
+    for it in items:
+        t = (it.get('title') or '').strip()
+        u = (it.get('url') or '').strip()
+        sm = (it.get('sum') or '').strip()
+        w = (it.get('why') or '').strip()
+        if not t:
+            errs.append('title 为空')
+            continue
+        if BUILD_MOD.GATE_CDATA.search(t) or BUILD_MOD.GATE_CDATA.search(sm):
+            errs.append(f'CDATA: {t[:24]}')
+        if BUILD_MOD.GATE_UNRESOLVED_ROUND.search(t) or BUILD_MOD.GATE_UNRESOLVED_ROUND.search(sm):
+            errs.append(f'轮次未解析: {t[:24]}')
+        if t.startswith('AI HOT 日报'):
+            errs.append(f'聚合日报标题: {t[:24]}')
+        if not u:
+            errs.append(f'缺 url: {t[:24]}')
+        elif urllib.parse.urlparse(u).path in ('', '/'):
+            errs.append(f'首页 URL: {t[:24]}')
+        if len(sm) < 15:
+            errs.append(f'sum 过短: {t[:24]}')
+        if not w:
+            errs.append(f'why 为空: {t[:24]}')
+    for it in items:
+        w = (it.get('why') or '').strip()
+        sm = (it.get('sum') or '').strip()
+        for pat in PIPE_MOD.ADVICE_PATTERNS:
+            if pat in w or pat in sm:
+                errs.append(f'股票买卖话术「{pat}」: {(it.get("title") or "")[:24]}')
+    scores = Counter(it.get('score') or 0 for it in items)
+    if len(items) >= 3 and scores.most_common(1)[0][1] == len(items):
+        errs.append(f'批量同分：{len(items)} 条全部 {scores.most_common(1)[0][0]} 分')
+    elif len(items) >= 5 and scores.most_common(1)[0][1] / len(items) > 0.6:
+        errs.append(f'批量同分：{scores.most_common(1)[0][1]}/{len(items)} 条同分')
+    return errs
+
+
+def split_gate_errors(items):
+    """把闸门错误分三类：
+      · structural —— 内容完整性（CDATA / 轮次未解析 / 聚合标题 / 缺 url / 首页 url /
+                     sum 过短 / why 为空）
+      · advice    —— 股票买卖话术
+      · scoreq    —— 批量同分（**质量**规则，不是内容完整性规则；
+                     历史页面的分数是老链路打的，不在重做范围内，只钉住现状）
+    """
+    errs = field_gate_errors(items)
+    advice = [e for e in errs if '股票买卖话术' in e]
+    scoreq = [e for e in errs if '批量同分' in e]
+    structural = [e for e in errs if e not in advice and e not in scoreq]
+    return structural, advice, scoreq
+
+
+def t17_regression_positive_samples(f):
+    """正样本（2026-06-18 / 06-24）：**结构类**闸门必须一条都不报。
+
+    另注：这两天的历史页面里残留了 5 条「对你持仓 GOOGL 相关」式的股票买卖话术
+    （旧链路的推荐语），新链路的 ADVICE_PATTERNS 会把它们拦下 —— 这是**已知待重写**项，
+    本测试把它钉住：只允许出现这一类话术，出现别的话术或结构错误即失败。
+    """
+    data = json.loads((REPO / 'tests' / 'fixtures' / 'regression_positive.json').read_text())
+    for day, items in data['positive'].items():
+        structural, advice, scoreq = split_gate_errors(items)
+        assert not structural, f'{day} 是正样本，却报了 {len(structural)} 处结构错误：{structural[:5]}'
+        for e in advice:
+            assert '持仓' in e, f'{day} 出现了预期之外的股票买卖话术：{e}'
+        # 已知：这两天的历史 IT桔子 行是老链路打的 80 分（批量同分属质量问题，
+        # 历史页不在重做范围）—— 钉住现状，将来有人重做这两天时这条会自然失效
+        if scoreq:
+            assert all('全部 80 分' in e for e in scoreq), f'{day} 出现预期之外的同分问题：{scoreq}'
+
+
+def t18_regression_negative_samples(f):
+    """反样本（7/24–7/27 旧版）必须**每天至少报一处**字段闸门错误 ——
+    旧版的毛病：20 条 IT桔子 自动条目 url 兜底成首页、摘要轮次写成 #数字、
+    AIHOT 位是 CDATA 聚合日报标题。"""
+    data = json.loads((REPO / 'tests' / 'fixtures' / 'regression_negative.json').read_text())
+    for day, items in data['negative'].items():
+        errs = field_gate_errors(items)
+        assert errs, f'{day} 旧版本应被闸门拦下，却一条错误都没报'
+
+
+def t19_regression_redo_samples_pass(f):
+    """重做后的四天样稿（samples/*.json）必须一条都不报字段闸门错误。"""
+    for day in ('2026-07-24', '2026-07-25', '2026-07-26', '2026-07-27'):
+        payload = json.loads((REPO / 'samples' / f'{day}.json').read_text())
+        errs = field_gate_errors(payload['items'])
+        assert not errs, f'重做后的 {day} 仍报 {len(errs)} 处：{errs[:5]}'
+        assert len(payload['items']) >= 3, f'{day} 少于 3 条'
+        scores = [i['score'] for i in payload['items']]
+        assert len(set(scores)) >= 2, f'{day} 分数全一样（批量同分）'
+        for i in payload['items']:
+            assert len(i['sum']) >= 15, f"{day} {i['title'][:20]} sum 过短"
+            assert i['why'], f"{day} {i['title'][:20]} why 为空"
+            assert 'CDATA' not in i['sum'] and 'CDATA' not in i['title'], f"{day} CDATA"
+            assert not re.search(r'#\d+', i['title'] + i['sum']), f"{day} 轮次未解析"
+
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -569,6 +688,9 @@ TESTS = [
     ('抓取不完整默认失败', t16_partial_fetch_is_not_success),
     ('AIHOT 解析器 fail-closed', t14_aihot_parser_fail_closed),
     ('AIHOT fetch 对 curl 非零退出 fail-closed', t15_aihot_fetch_curl_fail_closed),
+    ('回归：正样本零错误', t17_regression_positive_samples),
+    ('回归：反样本必被拦下', t18_regression_negative_samples),
+    ('回归：重做样稿零错误', t19_regression_redo_samples_pass),
 ]
 
 
