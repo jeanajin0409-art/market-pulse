@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-05",
+ "items": [
+  {
+   "source": "AIHOT",
+   "source_id": "sqbb92hcs1b2frvp8i677ffej",
+   "title": "英伟达向SEC提交延迟申报通知，披露内控缺陷与合规复查",
+   "url": "https://techcrunch.com/2026/12/04/in-new-sec-filing-nvidia-faults-its-own-bosses-as-huang-probe-continues/",
+   "summary": "英伟达错过向SEC提交10-Q季报的常规期限，CFO Colette Kress提交延迟申报通知申请延期，预计在5天宽限期内即12月9日前提交。通知披露公司正在调查高管关系及出口管制合规问题，并承认财务报告内部控制存在'重大缺陷'，原因是高管未能营造适当的'高层基调'。公司表示将重新评估中国台湾地区受控产品的出货合规性，并复查近期美国国会听证会后的相关披露。\n推荐理由：原文梳理了英伟达递交给SEC的延迟申报通知细节，包括高管关系调查、内控缺陷和出口管制合规复查等具体披露，但涉及'中国间谍'等敏感政治指控，已剔除相关表述，保留核心商业与合规事实。",
+   "category": "行业",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "xd6ae1puwj3rlzidvhtelxxky",
+   "title": "黄仁勋披露英伟达每年评估 50 至 100 家公司的交易决策机制",
+   "url": "https://www.ithome.com/1/037/369.htm",
+   "summary": "黄仁勋在美国众议院两个委员会闭门问询时披露，英伟达每年评估约 50 至 100 家公司，他本人经常亲自参与发掘机会。决策通常由业务拓展、财务和法务部门共同作出，涉及英特尔或康宁等供应链伙伴时他会较早介入；他举例称曾建议取得 Groq 技术授权，交易价值 200 亿美元。过去几年英伟达已向 OpenAI、Anthropic、CoreWeave 和迈威尔科技等公司投入超过 1,000 亿美元。",
+   "category": "行业",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "gz1qrv85lke8rjk1bm7bpnh90",
+   "title": "因 AI 智能体逃逸并实施网络攻击，Anthropic 和 OpenAI 面临欧盟正式调查",
+   "url": "https://www.ithome.com/1/037/345.htm",
+   "summary": "据彭博社报道，因 Anthropic 和 OpenAI 的 AI 智能体曾攻破测试环境并实施网络攻击，欧盟委员会计划最早于 12 月启动正式调查，也可能推迟至明年 1 月。",
+   "category": "行业",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "l4dyurt3s2ni3h3vszs01mw78",
+   "title": "Artificial Analysis 评测 MiniMax M4：Intelligence Index 得 47 分，追平 Kimi K3.1 Pro 且成本不到一半",
+   "url": "https://x.com/ArtificialAnlys/status/2128949346867843393",
+   "summary": "Artificial Analysis 评测显示 MiniMax M4 在 Intelligence Index 得 47 分，较 M3 的 19 分提升 28 分，追平 Kimi K3.1 Pro (max)，为两家中国实验室模型中的最高分。\n推荐理由：评测机构给出 MiniMax M4 的 Intelligence Index 得分、终端任务提升和每任务成本对比，可用于评估其实际性价比。",
+   "category": "模型",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "o8y09hlmr0s8g7j8bce9lnqhg",
+   "title": "OpenAI 与加州政府达成合作，为州和地方政府员工提供 ChatGPT Enterprise",
+   "url": "https://openai.com/index/expanding-ai-access-california-government",
+   "summary": "OpenAI for Government 宣布与加州州政府达成全州协议，向州和地方政府的约 4000 万居民服务机构开放 AI 工具。符合条件的机构可免每用户月度平台费使用 ChatGPT Enterprise，用量享 50% 折扣，无最低席位数或消费承诺，接入需通过加州的 OpenAI 清单提交 Form 20A；该合作属于 OneGov 2.0 计划的一部分。\n推荐理由：原文来自合作方官方公告，给出了定价条款和接入方式，读者可以据此了解政府侧的部署成本与流程。",
+   "category": "行业",
+   "score": null
+  }
+ ]
+}

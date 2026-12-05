@@ -670,6 +670,39 @@ def t19_regression_redo_samples_pass(f):
 
 
 
+
+def t20_redo_from_zero_raw_candidates(f):
+    """「零 raw_candidates 的库」能不能靠 runbook 落地某一天的重做：
+    seed-raw 把历史 AIHOT 条目登记成候选 → replace 整批替换成功。
+    （2026-12-05 在生产库副本上实测发现：runbook 少了 seed-raw 这步，replace 会整批拒绝。）
+    """
+    f.migrate()
+    day = '2026-07-24'
+    # 旧数据（老链路的 20 条自动条目之一）
+    f.seed_item(day, '旧条目', 'https://www.itjuzi.com/')
+    # 样稿里那条 AIHOT 条目（source_id 来自 samples/seed/2026-07-24.json）
+    seed = json.loads((REPO / 'samples' / 'seed' / f'{day}.json').read_text())
+    aihot_item = next(i for i in json.loads((REPO / 'samples' / f'{day}.json').read_text())['items']
+                      if i.get('raw_source') == 'AIHOT')
+    # 未 seed 时：replace 必须整批拒绝（旧数据原样不动）
+    p = write_json(f.tmp / 'r.json', {'date': day, 'items': [aihot_item]})
+    r = run([PIPE, 'replace', '--from', day, '--to', day, '--files', p], f.env)
+    assert r.returncode != 0, '没有 raw 候选时 replace 应整批拒绝'
+    assert f.items_count(day) == 1, '拒绝时旧数据应原样不动'
+    assert 'raw candidate 不存在' in (r.stdout + r.stderr), '错误信息应说明是缺 raw 候选'
+    assert 'seed-raw' in (r.stdout + r.stderr), '错误信息应提示 seed-raw 这一步'
+    # seed 之后：replace 必须成功
+    sp = write_json(f.tmp / 'seed.json', seed)
+    r = run([PIPE, 'seed-raw', '--date', day, '--file', sp], f.env)
+    assert r.returncode == 0, f'seed-raw 失败: {r.stdout}{r.stderr}'
+    r = run([PIPE, 'replace', '--from', day, '--to', day, '--files', p], f.env)
+    assert r.returncode == 0, f'seed 后 replace 应成功: {r.stdout}{r.stderr}'
+    conn = f.conn()
+    titles = [t[0] for t in conn.execute(f"SELECT title FROM items WHERE date='{day}'")]
+    conn.close()
+    assert len(titles) == 1 and aihot_item['title'] in titles[0], f'应换成重做后的条目：{titles}'
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -692,6 +725,7 @@ TESTS = [
     ('回归：正样本零错误', t17_regression_positive_samples),
     ('回归：反样本必被拦下', t18_regression_negative_samples),
     ('回归：重做样稿零错误', t19_regression_redo_samples_pass),
+    ('零 raw_candidates 库的重做路径', t20_redo_from_zero_raw_candidates),
 ]
 
 

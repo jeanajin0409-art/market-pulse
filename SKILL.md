@@ -116,7 +116,7 @@ raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 **空 `items` 也不算成功**（退出码 2，0 条落库）；
 被拒的候选会持久化 `status=rejected` + `note`。改完想重新收录，先 `python3 scripts/pipeline.py reset --date <D>`。
 
-**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**21 类场景**，无第三方依赖），
+**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**22 类场景**，无第三方依赖），
 其中包含正样本（6/18、6/24）/ 反样本（7/24–7/27 旧版）/ 重做样稿的三组回归。
 
 `build.py build` 的输出必须逐行看：`✓ 发布闸门通过` + 五类统计 + `index.html written` / `archive/<D>.html written` / `archive/index.html updated` / 两行 `JS check ... OK` / `Main page items: N` / `Archive page items: N`。
@@ -288,6 +288,7 @@ python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file /tmp/hist.json
 ```
 
 `hist.json`：`{"date": "...", "items": [{"source","source_id","title","url","summary","category","score"}]}`。
+仓库里已备好 `samples/seed/<date>.json`（2026-07-24 / 12-04 / 12-05 三天的 AIHOT 历史条目）。
 
 登记完只是**候选**，仍要过 screen → accept → build 的全套闸门 —— 不绕过闸门，也不编造。
 注意旧归档页里的 `aihot.virxact.com/items/<id>` 链接已 301 到 `aihot.news/items/<id>`，种子文件里要换现行域。

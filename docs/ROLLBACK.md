@@ -78,6 +78,12 @@ for D in 2026-07-24 2026-07-25 2026-07-26 2026-07-27; do
   python3 scripts/pipeline.py fetch --date $D
 done
 
+# ①-b 历史 AIHOT 条目要单独回填：AIHOT 接口只有 24h/7d 窗口、**无法回溯**，
+#      7/24 那天的 4 条 AIHOT（FLUX 3 / Kimi K3 / OvisOCR2 / Runway Media Router）
+#      只能来自 repo 历史归档页 —— seed-raw 把它们登记成**候选**，仍要过同一套闸门。
+#      （不做这一步，② 的 replace 会因「raw candidate 不存在」整批拒绝 —— 这是设计行为）
+python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file samples/seed/2026-07-24.json
+
 # ② 一次事务替换（先整批校验 → 通过后 DELETE 旧 + INSERT 新；失败整批回滚、旧数据不动）
 python3 scripts/pipeline.py replace --from 2026-07-24 --to 2026-07-27 --min-items 3 \
   --files samples/2026-07-24.json,samples/2026-07-25.json,samples/2026-07-26.json,samples/2026-07-27.json
@@ -93,8 +99,11 @@ done
 #    它从 DB 重新渲染整个主页 —— 此时 DB 里已是重做后的条目，主页日期 = 当天，不会倒退
 ```
 
-- **样稿里的 raw 引用是稳定键**（`raw_source` + `raw_source_id` = IT桔子 event_id），重新 fetch 后 id 可能变，
-  稳定键不会 → 不用改样稿
+- **样稿里的 raw 引用是稳定键**（`raw_source` + `raw_source_id` = IT桔子 event_id / AIHOT item id），
+  重新 fetch 后 id 可能变，稳定键不会 → 不用改样稿
+- **零 raw_candidates 的库能不能落地这四天**：能 —— 但必须按 ①（fetch）+ ①-b（seed-raw）两步把候选铺好，
+  否则 `replace` 会整批拒绝（2026-12-05 在生产库副本上实测过：跳过 ①-b 时 4 条 AIHOT 条目报
+  「raw candidate 不存在」，**0 条落库、旧数据原样不动**，闸门行为正确）
 - 这会改变 `archive/2026-07-2*.html` 与主页：那四天从 21/25 条变成每天 5 条（旧内容是「最新 20 条」被重复写了四天 + 1 条日报聚合）
 - `build` 的零写入保证：校验不过就退出，三个目标文件 byte-unchanged
 - 完成后 `git add -A && git commit -m "dealhot 7/24-7/27 重做（精选 20 条）" && git push origin main`

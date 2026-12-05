@@ -1,0 +1,50 @@
+{
+ "date": "2026-12-04",
+ "items": [
+  {
+   "source": "AIHOT",
+   "source_id": "qstci8ya2akqdfr6xtc3nynqa",
+   "title": "千问 Qwen4-35B-A3B 登陆 Hugging Face：多模态 MoE 架构与 1M 上下文",
+   "url": "https://huggingface.co/blog/qwen4",
+   "summary": "阿里千问团队发布 Qwen4-35B-A3B，Hugging Face 提供 day-0 支持。模型为原生多模态 MoE，约 35B 主参数、每 token 约 3.8B 激活，另有约 20.5B PLE 参数，支持文本、图像、视频输入和 1M token 上下文窗口，采用 Apache-2.0 许可。\n推荐理由：官方详解了 Qwen4-35B-A3B 的架构设计与推理用法，涵盖稀疏注意力、量化版本和微调流程，对本地部署有参考价值。",
+   "category": "模型",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "gy26m1p5q53urk3m8f1sef2oy",
+   "title": "Anthropic 首席科学家回应 OpenAI 前沿限速提案，公开预训练损失曲线并指出损失指标的三个缺陷",
+   "url": "https://www.anthropic.com/research/measuring-capabilities-pacing-frontier",
+   "summary": "Anthropic 联合创始人 Jared Kaplan 回应 OpenAI 首席科学家 Jakub Pachocki 以预训练损失作为前沿限速度量的提案，并公开 Anthropic 自家的预训练损失曲线与内部 AECI 数据。\n推荐理由：Anthropic 首席科学家公开自家预训练损失曲线，逐条分析以损失作为前沿限速指标的三个缺陷，并给出多指标组合的建议。",
+   "category": "观点",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "uepa6z2ds4czrd90eom9kg1c1",
+   "title": "实测 MiniMax M4：2.74 万亿参数 MoE 模型在算力约束下的表现",
+   "url": "https://mp.weixin.qq.com/s/qhlHNcKoivcWHxsMpLOyzA",
+   "summary": "作者实测 MiniMax 新发布的旗舰大模型 M4，总参数 2.74T、激活参数 66B、上下文 100 万 Token，并将开源。其技术报告《MiniMax M4: 算力约束下的智能前沿》披露用华为昇腾 950DT 跑 2.74T 模型实现单芯片每秒 1589 Token 吞吐，依赖 MSA2 稀疏注意力和 MFlashKV 把部分显存需求转化为 SSD 存储。\n推荐理由：作者通宵实测并对比海外旗舰，读者可以了解 M4 在国产算力上的推理创新和各场景真实表现。",
+   "category": "模型",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "ba11d27bcgmgsm9xksm1x4zhm",
+   "title": "据 WSJ 报道 OpenAI 年化收入 500 亿美元，较内部预测低近 20%",
+   "url": "https://the-decoder.com/openai-falls-nearly-20-percent-short-of-its-own-revenue-forecast-ahead-of-potential-ipo-report-says/",
+   "summary": "据《华尔街日报》援引知情人士报道，OpenAI 截至 11 月底的年化收入为 500 亿美元，与两个月前基本持平，比内部季度预测低近 20%，主因 GPT-6.2 推出反响平淡，而 9 月发布的 GPT-6 反响良好。\n推荐理由：原文给出 OpenAI 收入缺口的具体数字和原因，读者可对照其 IPO 进展与 Anthropic 的竞争差距。",
+   "category": "行业",
+   "score": null
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "ih2qaor2jm39ytx1whcloy0cc",
+   "title": "OpenRouter 按真实用量和成本排名 AI 编码智能体：Claude Code 居首，换模型比换智能体更省",
+   "url": "https://openrouter.ai/blog/insights/ai-coding-agents/",
+   "summary": "OpenRouter 依据 2026 年 10 月 4 日至 11 月 2 日的 token 用量排名其平台上的 CLI 编码智能体，Claude Code 以 44.69T token（占 22.3%，环比 +74%）居专用编码智能体首位，通用智能体 Hermes Agent 以 52.54T 总量最多。\n推荐理由：OpenRouter 用 30 天真实 token 用量和同模型会话成本给 CLI 编码智能体排序，数据显示换模型对成本的影响远大于换智能体。",
+   "category": "论文",
+   "score": null
+  }
+ ]
+}

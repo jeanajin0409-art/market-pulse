@@ -1034,7 +1034,12 @@ def resolve_raw(conn, it, target_date, allow_selected=False):
         cur = _raw_select(conn, 'source = ? AND source_id = ?',
                           (it['raw_source'], str(it['raw_source_id'])))
         if cur is None:
-            return None, 'raw candidate 不存在（source + source_id 对不上）'
+            hint = ''
+            if it['raw_source'] == 'AIHOT':
+                hint = ('（AIHOT 的接口只有 24h/7d 窗口、**无法回溯历史** —— '
+                        '历史日期的 AIHOT 条目要先用 `pipeline.py seed-raw --date <D> --file samples/seed/<D>.json` '
+                        '登记成候选，见 SKILL.md §2.6）')
+            return None, f'raw candidate 不存在（source + source_id 对不上）{hint}'
         row = cur
     elif it.get('raw_url'):
         cur = _raw_select(conn, 'url = ?', (it['raw_url'],))
