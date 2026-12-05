@@ -369,8 +369,10 @@ def normalize_itjuzi(kind, row, target_date):
         event_date = (row.get('news_time') or '')[:10] or None
         parties = names_of(row.get('related_party'))
         amount = ''
-        category = (row.get('news_source') or '').strip()
-        summary = ''
+        # category 是**行业/题材**，不是媒体名 —— 媒体名放进 summary（闸门按行业查 bigtech 错分）
+        category = '快讯'
+        media = (row.get('news_source') or '').strip()
+        summary = f'来源媒体：{media}' if media else ''
         round_name = ''
         source_id = str(row.get('news_id') or row.get('id') or '')
         published = row.get('news_time')
@@ -551,6 +553,297 @@ def cmd_import_aihot(args):
         })
     added, existed = insert_candidates(rows)
     print(f'✓ AIHOT 候选新增 {added}，已存在 {existed}（事件日期按北京时间 UTC+8 计算）')
+    return 0
+
+
+# ---------------------------------------------------------------- screen（硬筛 + 去重预检）
+# SKILL.md §4 的硬筛口径：IT桔子按「金额门槛 / 知名机构 / 明星公司 / AI·硬科技相关性」，
+# 通常一天只剩 3–5 条值得人读；其余是噪音，不要为了凑数收录。
+# 快讯（news）另设更严的门槛：必须是「交易/资本动作」类，且主体是知名公司或 AI·硬科技公司。
+
+KNOWN_PARTIES = {
+    # 国际 VC / 基金
+    'a16z', 'Andreessen Horowitz', '红杉', 'Sequoia', 'Khosla', 'Founders Fund', 'General Catalyst',
+    'Lightspeed', 'Bessemer', 'Thrive', 'Accel', 'Coatue', 'IVP', 'Battery', 'Greylock',
+    'Altimeter', 'Sands Capital', 'D. E. Shaw', 'Conviction', 'General Atlantic', '泛大西洋',
+    'Sound Ventures', 'Sapphire', 'Insight', 'GV', 'Google Ventures', 'Google', '谷歌', '英伟达', 'NVIDIA',
+    'Amazon', '微软', 'Microsoft', 'Meta', 'Facebook', 'Apple', '苹果', 'OpenAI', 'Anthropic',
+    'Advent', 'TPG', 'Warburg', 'Mayfield', 'Bowery', 'Susa', 'IA Ventures',
+    'IDG', 'SoftBank', '软银', '淡马锡', 'GIC', 'Temasek', '红杉中国', 'Accel中国', 'Warburg Pincus',
+    'Dragoneer', 'Fidelity', 'Fidelity Investments', 'Baillie Gifford', 'BaillieGifford',
+    # 中国一线机构
+    '高瓴', '高瓴创投', '红杉中国', 'IDG中国', '深创投', '中芯聚源', '张江科投', '浦科投资',
+    '元生资本', '源码资本', '启明创投', '鼎晖', '中信资本', '君联资本', 'GGV', '经纬创投',
+    '招商局资本', '国投创益', '国家集成电路产业投资基金', '大基金', '哈勃投资', '华为',
+    '阿里巴巴', '阿里', '蚂蚁', '腾讯', '美团', '字节跳动', '字节', '京东', '小米', '网易', '百度',
+    '快手', '拼多多', '滴滴', '滴滴出行', '蔚来', '小鹏', '理想汽车', '宁德时代', '比亚迪',
+    '顺为', '顺为资本', '联想之星', '同创伟业', '中国互联网投资基金', '国新', '国投科创',
+    '赛富', '毅达', '光谷产投', '光谷产业投资', '远致投资', '东方国资', '元禾', '元禾控股',
+    # 产业资本 / 上市公司战投
+    'Intel', '英特尔', 'Qualcomm', '高通', 'MediaTek', '联发科', 'Samsung', '三星', 'TSMC', '台积电',
+    'SK hynix', 'SK海力士', 'Micron', '美光', 'Broadcom', '博通', 'AMD', 'ASML', 'ARM',
+    'CoreWeave', 'Oracle', '甲骨文', 'Salesforce', 'Adobe', 'SAP', 'Cisco', 'Dell', '联想',
+    '中信证券', '中金', '华泰', '招商证券', '广发', '国泰海通', '兴业', 'CICC',
+    # 外资主权 / 养老金
+    'ADIA', '阿布扎比投资局', 'ADQ', 'QIA', 'PIF', '沙特', '穆巴拉克', 'Mubadala', 'G42', 'MGX',
+    'CPP', 'Norges', '主权基金', '养老金',
+}
+
+# AI / 硬科技题材关键词（行业名、公司名、标题里出现即算相关）
+RELEVANCE_KEYWORDS = [
+    '人工智能', 'AI', '大模型', '模型', '智能体', '算力', '芯片', '半导体', '集成电路', '晶圆',
+    '先进封装', '光刻', '装备', '机器人', '具身', '自动驾驶', '智驾', '无人机', '量子', '核聚变',
+    '航天', '卫星', '火箭', '储能', '电池', '光伏', '氢能', '碳中和', '新材料', '传感器',
+    '生物科技', '合成生物', '创新药', '医疗器械', '生命科学', '脑机', '云计算', '数据库', '软件',
+    '操作系统', '基础软件', '工业软件', '光通信', '光模块', '数据中心', '液冷', '数控',
+]
+
+# 交易/资本动作关键词（快讯要过这关才算「一条 deal」而不是普通新闻）
+DEAL_KEYWORDS = [
+    '融资', '轮', '上市', 'IPO', '递表', '挂牌', '收购', '并购', '投资', '增资',
+    '估值', '募资', '定增', '配售', '控股', '合资', '分拆', '独家',
+]
+
+
+def _amount_wan(raw):
+    """把金额字符串折成「万」为单位的数字（拿不到就 None）。"""
+    s = (raw or '').strip()
+    if not s:
+        return None
+    if s.isdigit():
+        return float(s)
+    return None
+
+
+def _approx_big(amount_text):
+    """模糊大额词 → True。**只认「亿」级**（数千万/千万级不到 1 亿门槛，不算达标）。"""
+    return any(tok in (amount_text or '') for tok in
+               ('数亿', '数十亿', '亿元', '十亿', '百亿', '亿级'))
+
+
+def _party_hit(party_text):
+    low = (party_text or '').lower()
+    for name in KNOWN_PARTIES:
+        if name.lower() in low:
+            return name
+    return None
+
+
+def _relevance_hit(*texts):
+    blob = ' '.join(t for t in texts if t)
+    for kw in RELEVANCE_KEYWORDS:
+        if kw.lower() in blob.lower():
+            return kw
+    return None
+
+
+def _deal_hit(text):
+    for kw in DEAL_KEYWORDS:
+        if kw in (text or ''):
+            return kw
+    return None
+
+
+def screen_candidate(row):
+    """给一条 raw candidate 打硬筛分。返回 dict（pass/flags/reasons/suggested_score）。"""
+    raw = {}
+    try:
+        raw = json.loads(row['raw_json'] or '{}')
+    except (TypeError, ValueError):
+        raw = {}
+    title = row['title'] or ''
+    amount = row['amount'] or ''
+    parties = row['parties'] or ''
+    category = row['category'] or ''
+    kind = 'news' if category == '快讯' else 'deal'
+    reasons, flags = [], []
+
+    amount_wan = _amount_wan(raw.get('detail_amount'))
+    currency = (raw.get('currency_name') or '').strip()
+    approx = (raw.get('approximate_amount_name') or '').strip()
+    amount_ok = False
+    if kind == 'deal':
+        # SKILL：投资事件 ≥1 亿元人民币；收购/合并 ≥5 亿元或一方知名；美元按 5000 万门槛
+        if amount_wan is not None:
+            if currency in ('美元', 'USD'):
+                amount_ok = amount_wan >= 5000
+            elif currency in ('人民币', 'CNY', '元'):
+                amount_ok = amount_wan >= 10000
+            else:
+                amount_ok = amount_wan >= 5000
+        if _approx_big(approx) or _approx_big(amount):
+            amount_ok = True
+    party = _party_hit(parties)
+    rel = _relevance_hit(category, title, parties, (raw.get('com_slogan') or ''))
+    deal_kw = _deal_hit(title)
+
+    # 「明星公司」判据：题材相关 **且** 轮次已经到机构轮（或金额不小）——
+    # 否则任何一家 AI 种子公司都能过筛，一天会剩下 50 条噪音。
+    round_name = (raw.get('round_name') or '').strip()
+    notable = round_name in ('A轮', 'A+轮', 'B轮', 'B+轮', 'C轮', 'C+轮', 'D轮', 'D+轮', 'E轮',
+                             'Pre-IPO', 'IPO上市', '新三板', '战略投资') or \
+        (amount_wan is not None and amount_wan >= 1000)
+    if kind == 'deal':
+        if amount_ok:
+            flags.append('金额达门槛')
+        if party:
+            flags.append(f'知名机构（{party}）')
+        if rel:
+            flags.append(f'AI/硬科技相关（{rel}）' + ('（机构轮）' if notable else '（早期轮）'))
+        passed = amount_ok or bool(party) or (bool(rel) and notable)
+        if not passed:
+            reasons.append('金额不足门槛、无知名机构、题材相关但只是早期轮')
+    else:
+        if not deal_kw:
+            reasons.append('不是交易/资本动作类')
+        if not party and not rel:
+            reasons.append('主体既非知名公司也非 AI/硬科技公司')
+        passed = bool(deal_kw) and (bool(party) or bool(rel))
+        if passed:
+            if party:
+                flags.append(f'知名主体（{party}）')
+            if rel:
+                flags.append(f'AI/硬科技相关（{rel}）')
+            flags.append(f'交易动作（{deal_kw}）')
+
+    # 建议分（rubric：90+ 改变格局 / 80-89 十亿美元级 / 70-79 数亿美元 / 60-69 补充）
+    score = 68
+    if amount_wan is not None and currency in ('美元', 'USD'):
+        if amount_wan >= 100000:
+            score = 88
+        elif amount_wan >= 30000:
+            score = 84
+        elif amount_wan >= 10000:
+            score = 80
+        elif amount_wan >= 5000:
+            score = 76
+    elif amount_wan is not None and currency in ('人民币', 'CNY', '元'):
+        if amount_wan >= 100000:
+            score = 86
+        elif amount_wan >= 30000:
+            score = 82
+        elif amount_wan >= 10000:
+            score = 78
+    if _approx_big(approx):
+        score = max(score, 76)
+    if party:
+        score += 3
+    if rel:
+        score += 2
+    if (raw.get('round_name') or '').strip() in ('Pre-IPO', 'IPO上市', '新三板'):
+        score += 1
+    score = max(60, min(92, score))
+    return {'pass': passed, 'flags': flags, 'reasons': reasons, 'suggested_score': score,
+            'kind': kind, 'amount_text': (amount or approx or ''), 'party': party, 'relevance': rel}
+
+
+def cmd_screen(args):
+    """硬筛 + 去重预检：把当天的 raw 候选筛成「值得人读」的一小撮，并标出跨日重复。"""
+    conn = get_conn()
+    c = conn.cursor()
+    rows = c.execute('''SELECT id, source, source_id, url, event_date, title, summary, category,
+                               amount, parties, content_hash, event_hash, raw_json
+                        FROM raw_candidates WHERE event_date = ? ORDER BY source, id''',
+                     (args.date,)).fetchall()
+    cols = ['id', 'source', 'source_id', 'url', 'event_date', 'title', 'summary', 'category',
+            'amount', 'parties', 'content_hash', 'event_hash', 'raw_json']
+    d = datetime.strptime(args.date, '%Y-%m-%d')
+    lo = (d - timedelta(days=7)).strftime('%Y-%m-%d')
+    hi = (d + timedelta(days=7)).strftime('%Y-%m-%d')
+    survivors, blocked, stats = [], [], {'raw': len(rows), 'no_url': 0, 'dup': 0, 'field_fail': 0}
+    by_source = {}
+    for r in rows:
+        row = dict(zip(cols, r))
+        by_source[row['source']] = by_source.get(row['source'], 0) + 1
+        if not (row['url'] or '').strip():
+            stats['no_url'] += 1
+        if not (row['title'] or '').strip() or not (row['event_date'] or '').strip():
+            stats['field_fail'] += 1
+        sc = screen_candidate(row)
+        dup_hit = None
+        if row['url']:
+            d1 = c.execute('SELECT date FROM items WHERE date BETWEEN ? AND ? AND date != ? AND url = ? LIMIT 1',
+                           (lo, hi, args.date, row['url'])).fetchone()
+            dup_hit = d1[0] if d1 else None
+        if not dup_hit and row['title']:
+            d2 = c.execute('''SELECT date FROM items WHERE date BETWEEN ? AND ? AND date != ? AND title = ? LIMIT 1''',
+                           (lo, hi, args.date, row['title'])).fetchone()
+            dup_hit = d2[0] if d2 else None
+        if dup_hit:
+            stats['dup'] += 1
+        no_url = not (row['url'] or '').strip()
+        if sc['pass'] and not dup_hit and not no_url:
+            survivors.append((row, sc))
+        else:
+            if no_url and sc['pass'] and not dup_hit:
+                sc['reasons'] = ['无原文 URL（正式条目必须有具体原文链接，不能用首页兜底）']
+            blocked.append((row, sc, dup_hit))
+    # ── 同一天内的**跨来源重复**：同一笔交易既是结构化条目、又被快讯报道了一遍 ──
+    # 结构化条目的字段更全（含轮次/投资方/估值），有 URL 时优先用结构化那条；
+    # 结构化那条没 URL（不能收录）时，保留快讯那条作为可发布版本。
+    structured_subject = {}
+    for r in rows:
+        row = dict(zip(cols, r))
+        if row['category'] == '快讯':
+            continue
+        try:
+            raw = json.loads(row['raw_json'] or '{}')
+        except (TypeError, ValueError):
+            raw = {}
+        subj = (raw.get('com_name') or '').strip()
+        if subj:
+            structured_subject[subj] = row
+    kept, dropped_dup = [], []
+    for row, sc in survivors:
+        dup_of = None
+        if row['category'] == '快讯':
+            for name in (row['parties'] or '').split('、'):
+                name = name.strip()
+                if len(name) < 3:
+                    continue
+                cand = structured_subject.get(name)
+                if cand and (cand['url'] or '').strip():
+                    dup_of = cand['id']
+                    break
+        if dup_of:
+            dropped_dup.append((row, sc, dup_of))
+        else:
+            kept.append((row, sc))
+    survivors = kept
+    stats['same_day_dup'] = len(dropped_dup)
+    stats['survivors'] = len(survivors)
+    stats['blocked'] = len(blocked) + len(dropped_dup)
+    print(f'=== screen {args.date} ===')
+    print('raw 候选 %d 条（来源：%s）' % (
+        stats['raw'], '、'.join(f'{k} {v}' for k, v in sorted(by_source.items()))))
+    print('硬筛通过 %d 条 · 拦下 %d 条（其中无 URL %d、跨日重复 %d、同日跨来源重复 %d、字段缺失 %d）' % (
+        stats['survivors'], stats['blocked'], stats['no_url'], stats['dup'],
+        stats['same_day_dup'], stats['field_fail']))
+    print('\n--- 通过硬筛（建议分仅供参考，最终分由编辑定） ---')
+    for row, sc in sorted(survivors, key=lambda x: -x[1]['suggested_score']):
+        print(f"  [{sc['suggested_score']}] #{row['id']} [{row['source']}] {row['title'][:66]}")
+        print(f"        {row['amount'] or '—'} | {(row['parties'] or '—')[:50]} | {'、'.join(sc['flags'])}")
+        if row['url']:
+            print(f"        {row['url'][:100]}")
+    if dropped_dup:
+        print('\n--- 同日跨来源重复（结构化条目更全，已优先保留） ---')
+        for row, sc, dup in dropped_dup:
+            print(f'  ✗ #{row["id"]} {row["title"][:52]} —— 与 #{dup} 同一笔交易')
+    if args.verbose:
+        print('\n--- 被拦下（前 40 条） ---')
+        for row, sc, dup in blocked[:40]:
+            why = ('跨日重复（' + dup + ' 已发）') if dup else '；'.join(sc['reasons'])
+            print(f"  ✗ #{row['id']} [{row['source']}] {row['title'][:56]} —— {why}")
+    if args.json:
+        Path(args.json).write_text(json.dumps({
+            'date': args.date, 'stats': stats,
+            'survivors': [{'id': r['id'], 'source': r['source'], 'title': r['title'], 'url': r['url'],
+                           'amount': r['amount'], 'parties': r['parties'], 'category': r['category'],
+                           'raw_json': r['raw_json'], 'suggested_score': s['suggested_score'],
+                           'flags': s['flags']} for r, s in survivors],
+        }, ensure_ascii=False, indent=1))
+        print(f'\n→ {args.json}')
+    conn.close()
     return 0
 
 
@@ -1086,6 +1379,11 @@ def main():
     ia.add_argument('--file', required=True)
     ia.set_defaults(func=cmd_import_aihot)
 
+    sc = sub.add_parser('screen', help='硬筛 + 去重预检：当天候选 → 值得人读的一小撮')
+    sc.add_argument('--date', help='Date in YYYY-MM-DD (default: today Beijing)')
+    sc.add_argument('--json', help='把通过的候选写成 JSON（供编辑写 sum/why 用）')
+    sc.add_argument('--verbose', action='store_true', help='同时打印被拦下的候选与原因')
+    sc.set_defaults(func=cmd_screen)
     li = sub.add_parser('list', help='列出当天候选')
     li.add_argument('--date', required=True)
     li.set_defaults(func=cmd_list)
