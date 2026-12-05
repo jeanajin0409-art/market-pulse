@@ -110,7 +110,8 @@ class Fixture:
         conn.close()
 
     def seed_raw(self, date, title, url, content_hash=None, source_id='sid-1', source='IT桔子',
-                 status='candidate', subject='', amount='', round_name='', parties='', event_hash=None):
+                 status='candidate', subject='', amount='', round_name='', parties='', event_hash=None,
+                 category='先进制造'):
         """用**生产算法**算 hash，不手填。"""
         party_list = parties.split('、') if parties else []
         if event_hash is None:
@@ -123,15 +124,15 @@ class Fixture:
               (source, source_id, url, event_date, published_at, fetched_at, title, summary, category,
                score, round_name, amount, parties, content_hash, event_hash, subject, raw_json, status)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-        ''', (source, source_id, url, date, '', '2026-01-01T00:00:00+00:00', title, '', '先进制造',
+        ''', (source, source_id, url, date, '', '2026-01-01T00:00:00+00:00', title, '', category,
               None, round_name, amount, parties, content_hash, event_hash, subject, '{}', status))
         conn.commit()
         conn.close()
 
     def seed_selected_item(self, date, title, url, why='推荐理由内容示例文本', score=88,
-                           cat='minority', src='IT桔子', subject='测试主体'):
+                           cat='minority', src='IT桔子', subject='测试主体', category='先进制造'):
         """播一条**带 raw 证据**的正式条目：候选 status=selected + items.raw_id 指向它。"""
-        self.seed_raw(date, title, url, subject=subject, status='selected')
+        self.seed_raw(date, title, url, subject=subject, status='selected', category=category)
         conn = self.conn()
         rid = conn.execute("SELECT id FROM raw_candidates WHERE url=? ORDER BY id DESC LIMIT 1",
                            (url,)).fetchone()[0]
@@ -1002,6 +1003,30 @@ def t33_seed_raw_rejects_bad_items_and_dates(f):
     assert '日期' in (r.stdout + r.stderr), f'报错应说明日期非法：{r.stdout}'
 
 
+
+def t34_bigtech_misclassification_blocked(f):
+    """bigtech 只能给大厂：医疗健康 / 企业服务（法律 SaaS 之类）的条目被归到 bigtech → 拒绝发布。
+    闸门按 items.raw_id 联动 raw_candidates.category 判定。"""
+    f.migrate()
+    for industry, title in (('医疗健康', '某医疗 SaaS 完成 B 轮融资'),
+                            ('企业服务', '某法律 SaaS 完成 A 轮融资')):
+        day = '2026-12-05'
+        f.seed_selected_item(day, title, f'https://example.com/{industry}',
+                             cat='bigtech', category=industry)
+        r = run([BUILD, 'build', '--date', day], f.env)
+        assert r.returncode != 0, f'{industry} 的条目归到 bigtech 必须被拒'
+        assert 'bigtech' in (r.stdout + r.stderr), f'报错应点名 bigtech 错分：{r.stdout}'
+        conn = f.conn()
+        conn.execute("DELETE FROM items WHERE date=?", (day,))
+        conn.commit()
+        conn.close()
+    # 对照组：先进制造 的条目归 bigtech 是允许的
+    f.seed_selected_item('2026-12-05', '某硬科技公司完成 B 轮融资',
+                         'https://example.com/ok', cat='bigtech', category='先进制造')
+    r = run([BUILD, 'build', '--date', '2026-12-05'], f.env)
+    assert r.returncode == 0, f'大厂/硬科技归 bigtech 应放行：{r.stdout}{r.stderr}'
+
+
 TESTS = [
     ('整批原子拒绝', t1_batch_atomic_reject),
     ('raw 引用校验', t2_raw_link_validation),
@@ -1038,6 +1063,7 @@ TESTS = [
     ('seed-raw 核对 payload.date', t31_seed_raw_checks_payload_date),
     ('seed-raw 空 items 是显式声明', t32_seed_raw_empty_items_is_explicit_declaration),
     ('seed-raw 拒绝坏条目与假日期', t33_seed_raw_rejects_bad_items_and_dates),
+    ('bigtech 错分被拦（医疗/法律 SaaS）', t34_bigtech_misclassification_blocked),
 ]
 
 
