@@ -10,15 +10,18 @@ description: 更新/维护 DealHOT 一级市场动态聚合页（github.com/jean
 **两段式流水线**（原始候选与正式条目分离，中间有人工精选这一环）：
 
 ```
-fetch ──► raw_candidates(DB) ──► 人工逐条精选，写 sum/why/cat/regions/score ──► items(DB)
-                                                                                    │
-                                                            build.py build ─────────┘
-                                                                                    ▼
-                                                              index.html + archive/<date>.html + archive/index.html
-                                                                                    │
-                                                                                    ▼
-                                                        build.py post ──► #dealhot 频道 post
+fetch ──► raw_candidates(DB) ──► screen（Python 硬筛 + 去重预检）──► 人工逐条精选，写 sum/why/cat/regions/score
+                                                  │                              │
+                                                  ▼                              ▼
+                                    筛掉噪音候选 + 标出跨日重复      items(DB) ──► build.py build
+                                                                                     ▼
+                                                           index.html + archive/<date>.html + archive/index.html
+                                                                                     ▼
+                                                             build.py post ──► #dealhot 频道 post
 ```
+
+> **抓取只写 raw_candidates，绝不直写 items**；正式条目必须能追到一条 `status='selected'` 的候选
+> （发布闸门会逐条核对这条溯源，没有溯源的条目一律不许发布）。
 
 - 仓库：`/Users/mac/Documents/market-pulse`（GitHub `jeanajin0409-art/market-pulse`）
 - 线上页面：`https://jeanajin0409-art.github.io/market-pulse/` —— push 到 `main` 后 GitHub Pages 约 1 分钟自动发布
@@ -30,7 +33,7 @@ fetch ──► raw_candidates(DB) ──► 人工逐条精选，写 sum/why/ca
 
 | 文件 | 作用 |
 |---|---|
-| `scripts/pipeline.py` | migrate / fetch / import-aihot / list / accept / stats |
+| `scripts/pipeline.py` | migrate / fetch / import-aihot / **screen**（硬筛+去重预检）/ **seed-raw**（历史候选回填）/ list / accept / replace / reset / stats |
 | `scripts/build.py` | build（含发布硬闸门）/ post / dry-run |
 | `fetch_aihot.py` | AIHOT 抓取封装（Agent Markdown 端点；`--json` 可直接喂 pipeline） |
 | `x_scan/scan.py` | X 账号抓取（conda 环境 `dealhot-x`） |
@@ -68,36 +71,43 @@ python3 scripts/pipeline.py migrate
 
 # ② 抓当天候选 → raw_candidates（绝不直写 items）
 python3 scripts/pipeline.py fetch --date 2026-07-25
-python3 fetch_aihot.py 48 --json > /tmp/aihot.json
+python3 fetch_aihot.py 24 --mode=both --json > /tmp/aihot.json
 python3 scripts/pipeline.py import-aihot --date 2026-07-25 --file /tmp/aihot.json
 # ⚠️ 任一端点异常 → fetch 非零退出（rc=5），**不当作完整抓取**。
-#    当前 merger 端点长期 500，若确认可接受部分结果，加 --allow-partial；
+#    若确认可接受部分结果，加 --allow-partial；
 #    失败端点会记进 fetch_state 表（该表是**第一次记录失败端点时懒创建**的，不是 migrate 建的），
 #    stats 与每日汇报里要带上。
 
-# ③ 看候选（人工挑选，逐条写 sum/why/cat/regions/score）
+# ③ 硬筛 + 去重预检（把当天的噪音筛掉，并标出跨日重复）
+python3 scripts/pipeline.py screen --date 2026-07-25 --verbose
+python3 scripts/pipeline.py screen --date 2026-07-25 --json /tmp/screen.json
+# 口径见 §2.4：IT桔子按「金额门槛 / 知名机构 / AI·硬科技题材」，通常一天只剩个位数；
+# 快讯要交易、产品、政策或供应链类；AIHOT 已是编辑精选流，只剔除聚合日报与盘面评论。
+# ⚠️ **当天某类内容缺失就少发并如实报告，不凑数**（例如源站当天没有投资事件披露 → 那��页就没有「融资」条目）。
+
+# ④ 看候选（人工挑选，逐条写 sum/why/cat/regions/score）
 python3 scripts/pipeline.py list --date 2026-07-25
 
-# ④ 精选结果 → items（整批校验 + 单事务写入 + 7 日对称去重，fail-closed）
+# ⑤ 精选结果 → items（整批校验 + 单事务写入 + 7 日对称去重，fail-closed）
 python3 scripts/pipeline.py accept --date 2026-07-25 --file samples/2026-07-25.json
 
-# ⑤ 统计（raw/selected/published、来源、板块、score 分布、已拒收原因、字段失败）
+# ⑥ 统计（raw/selected/published、来源、板块、score 分布、已拒收原因、字段失败）
 python3 scripts/pipeline.py stats --date 2026-07-25
 python3 scripts/pipeline.py stats --date 2026-07-25 --json   # 结构化验收报告（含 last_fetch_errors）
 
-# ⑥ 渲染（先过发布硬闸门；不过就停，不写文件）
+# ⑦ 渲染（先过发布硬闸门；不过就停，不写文件）
 python3 scripts/build.py build --date 2026-07-25
 
-# ⑦ 提交 + push
+# ⑧ 提交 + push
 git add -A && git commit -m "dealhot 2026-07-25 rebuild（精选 5 条）" && git push origin main
 
-# ⑧ 生成 #dealhot post 文本 → 发到频道
+# ⑨ 生成 #dealhot post 文本 → 发到频道
 python3 scripts/build.py post --date 2026-07-25
 raft message send --target "#dealhot" <<'EOF'
 <post 文本原文>
 EOF
 
-# ⑨ 回报 + ack（漏 ack 会永久挂 inbox）
+# ⑩ 回报 + ack（漏 ack 会永久挂 inbox）
 raft message send --target "#all:e6f76bce"   # fire→build→commit→push 链路
 raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 ```
@@ -106,7 +116,8 @@ raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 **空 `items` 也不算成功**（退出码 2，0 条落库）；
 被拒的候选会持久化 `status=rejected` + `note`。改完想重新收录，先 `python3 scripts/pipeline.py reset --date <D>`。
 
-**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**16 类场景**，无第三方依赖）。
+**回归测试**（改完 pipeline/build 必须跑）：`python3 tests/run_tests.py`（**21 类场景**，无第三方依赖），
+其中包含正样本（6/18、6/24）/ 反样本（7/24–7/27 旧版）/ 重做样稿的三组回归。
 
 `build.py build` 的输出必须逐行看：`✓ 发布闸门通过` + 五类统计 + `index.html written` / `archive/<D>.html written` / `archive/index.html updated` / 两行 `JS check ... OK` / `Main page items: N` / `Archive page items: N`。
 
@@ -116,27 +127,36 @@ raft reminder ack --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev>
 
 中国一级市场的结构化数据源。凭证 `.secrets/itjuzi.env`；token 有效期 1 小时，每次流程开头取一次。
 
-**四个端点与参数**（`date_pattern=3` 按事件发生时间，快讯用 `1` 按发布时间）：
+**四个端点与参数**（`date_pattern` 决定按哪个日期过滤；快讯只有 `1` 可用）：
 
-| 端点 | 内容 | 板块倾向 |
-|---|---|---|
-| `/investevent/get_investevent_list_v2` | 投资事件 | minority |
-| `/merger/get_acquisition_list_v2` | 收购事件 | ma |
-| `/merger/get_merger_list_v2` | 合并事件 | ma |
-| `/news/get_spider_news_list_v2` | 快讯 | 各板块补充 |
+| 端点 | 内容 | date_pattern | 板块倾向 |
+|---|---|---|---|
+| `/investevent/get_investevent_list_v2` | 投资事件 | 1（披露时间）/ 2（事件发生日） | minority |
+| `/merger/get_acquisition_list_v2` | 收购事件 | 1 / 2 | ma |
+| `/merger/get_merger_list_v2` | 合并事件 | 1 / 2 | ma |
+| `/news/get_spider_news_list_v2` | 快讯 | 1 | 各板块补充 |
 
 ```bash
-# 正确用法（规格要求）：date_pattern + date_start/date_end
-curl -s "https://openapi.itjuzi.com/investevent/get_investevent_list_v2?date_pattern=3&date_start=2026-07-25&date_end=2026-07-26&limit=100&order=1&order_rules=1" \
+# 正确用法：date_pattern + date_start/date_end（end **排他**）
+curl -s "https://openapi.itjuzi.com/investevent/get_investevent_list_v2?date_pattern=1&date_start=2026-07-25&date_end=2026-07-26&limit=100&order=1&order_rules=1" \
   -H "AUTHORIZATION: Bearer $TOKEN"
 ```
 
-**实测坑（都已在 pipeline.py 里处理，勿回退）**：
-- **单日区间返回 0 条** → 必须用 ≥2 天的窗口，再按 API 自带的事件日期字段（`invest_year/month/day`、`purchase_year/month/day`）精确过滤到目标日
-- **单次上限 100 条** → `order=1`（新→旧）与 `order=2`（旧→新）各取一次合并
-- **`?d=<date>` 不是有效参数**（旧实现踩过）：会忽略日期、返回「最新 20 条」，导致同一天内容被写进多天
-- **`event_tilte` 拼写**（acquisition/merger 接口的 title 字段是 typo）
-- `merger/get_merger_list_v2` 当前返回 500，合并事件暂时缺源（pipeline 会记录端点异常并继续）
+**实测坑（2026-12-05 逐条实测；都已在 pipeline.py 里处理，勿回退）**：
+- **`date_start == date_end` → API code=1001 Invalid Parameter**（不是「0 条」！）。
+  旧实现用 `payload.get('data') or []` 把这个**错误响应静默变成「那天没交易」** ——
+  现在 `itjuzi_get` 对 `code != 1000` 一律报错（fail-closed）。
+- **`date_end` 是排他的**：`[D, D+1)` 只返回 D 的数据。
+- **`date_pattern=1` 按披露时间(create_time)过滤** —— 唯一可靠的硬过滤；
+  **`date_pattern=2` 按事件发生日**，用来补「事件日==D 但披露时间在窗口外」的老单；
+  **`date_pattern=3` 语义不稳**（宽窗口直接返回 0 条），且 **merger 端点用它会 HTTP 500** → 不用。
+- **`order=2` 快讯端点不接受**（code=1001）→ order 分端点配置；第一遍 order=1 失败 = 硬错误，
+  补充切片失败 = 警告（写进 fetch_state）。
+- **`offset` 参数无效**（offset=0 与 offset=10 返回同一批）；单次上限 `limit=100`。
+- **`?d=<date>` 不是有效参数**（旧实现踩过）：忽略日期、返回「最新 20 条」，导致同一天内容被写进多天。
+- **`event_tilte` 拼写**（acquisition/merger 接口的 title 字段是 typo）。
+- 抓取窗口：dp1 取 `[D-1,D)` 与 `[D,D+1)`，dp2 取 `[D-1,D+1)`，客户端再按 API 的
+  **真实事件日**字段（`invest_year/month/day`、`purchase_year/month/day`）过滤到目标日。
 
 **关键返回字段**：
 - 投资事件：`event_title`、`event_des`、`round_name`（轮次）、`detail_amount`（**单位：万**）、`currency_name`、`approximate_amount_name`（如「未透露」）、`leading_investor`/`following_investor`/`secondary_investor`（投资方）、`com_name`/`com_industry_name`/`com_sub_industry_name`、`invest_year/month/day`、`news[]`（关联报道，含原文链接）
@@ -161,16 +181,28 @@ curl -s "https://openapi.itjuzi.com/investevent/get_investevent_list_v2?date_pat
 | 11-28 | 强制压缩传输 | 不加 `--compressed` → HTTP 406，且返回体里没有 `items` → **静默发 0 条** |
 | 11-30 | Skill 0.2.0 停用 | 旧 JSON 端点 `/api/v1/items` 服务端行为反复变化（观测到 410 / 200 空数组 / 200 正常条数）→ **不得依赖旧端点** |
 
-**当前端点**：`https://aihot.news/api/v1/agent/latest?window=7d&limit=30&mode=all`
+**当前端点**：`https://aihot.news/api/v1/agent/latest?window=7d&limit=30&mode=selected|all`
+（**两个 mode 都要拉** —— 见下）
 - 请求头：`User-Agent: aihot-api/2.0.0`；**必须 `--compressed`**
 - 返回**中文 Markdown**（不是 JSON），每条形如：
   `1. [标题](https://aihot.news/items/<id>)` / `来源 · 发布于 11-30 07:56 · 观点` / `摘要：…` / `原文：https://…`
 - `limit` 范围 1–30；限流同 IP 每分钟约 60 次、每小时（接口+RSS+文章）合计 150 次
 
 ```bash
-python3 fetch_aihot.py 48           # 打印近 48h 候选
-python3 fetch_aihot.py 48 --json    # JSON 数组，可直接喂 pipeline import-aihot
+python3 fetch_aihot.py 24 --mode=both           # 打印近 24h 候选（日常日报窗口）
+python3 fetch_aihot.py 24 --mode=both --json    # JSON 数组，可直接喂 pipeline import-aihot
+python3 fetch_aihot.py 48 --mode=both --json    # 回溯时放宽窗口（默认 24h）
 ```
+
+**两个 mode 必须都拉（2026-12-05 实测）**：
+| mode | 含义 | 实测覆盖 |
+|---|---|---|
+| `all` | 按时间倒序的最新 30 条 | **偏当天**（当时 30 条里 26 条是当天） |
+| `selected` | 编辑精选 30 条 | **跨天更宽**（当时覆盖前 3 天，其中一天有 14 条） |
+| `hot` / `latest` | — | 返回 0 条，别用 |
+
+只拉 `all` → 补历史某天时候选池薄到 4 条；只拉 `selected` → 当天条目漏。
+`--mode=both`（默认）合并去重后 24h 窗口 33 条（单拉 all 26、单拉 selected 11）。
 
 **fail-closed（重要）**：`fetch_aihot.py` 对下列情况一律**报错**，绝不当成「今天没新闻」：
 - HTTP 非 2xx（curl 用 `--fail-with-body`，错误体一并带出）
@@ -184,7 +216,8 @@ python3 fetch_aihot.py 48 --json    # JSON 数组，可直接喂 pipeline import
 挑与一级市场视角相关的条目（资本开支、融资、ARR、重要模型/产品、政策）。**发布时刻是北京时间**，
 跨 00:00–07:59 的条目属于北京时间当日，不得落回前一天。
 
-**注意**：AIHOT 只有 7 天窗口，**不能回溯历史**。历史重做只能靠 IT桔子接口 + 仓库已有产物。
+**注意**：AIHOT 只有 24h/7d 窗口，**不能回溯历史**。历史重做靠 ① IT桔子接口（能按事件日回溯）
++ ② repo 已有归档页（用 `pipeline.py seed-raw` 登记成候选，见 §2.5）。
 
 ### 2.3 X (Twitter) 抓取
 
@@ -220,6 +253,44 @@ python x_scan/scan.py --group mena --days 4               # 中东/主权基金 
 - AI 融资：`AI startup funding round announced this week raises valuation`
 
 只收有具体出处 URL 的条目；金额、估值数字要在摘要里保留。
+
+### 2.5 硬筛（`pipeline.py screen`）—— fetch 与人工之间的那一段
+
+抓一天的候选有 100–150 条（IT桔子快讯一天就 100 条），全摆给人看等于没有筛选。
+`screen` 用 Python 按 SKILL 的口径硬筛一遍，并预检跨日重复：
+
+```bash
+python3 scripts/pipeline.py screen --date 2026-07-25 --verbose
+python3 scripts/pipeline.py screen --date 2026-07-25 --json /tmp/screen.json
+```
+
+**三类候选三套口径**（`screen` 内部按来源分流）：
+
+| 候选来源 | 过筛口径 |
+|---|---|
+| IT桔子 结构化事件（投资/收购/合并） | **金额达门槛**（人民币 ≥1 亿 / 美元 ≥5000 万；「数亿/数十亿/亿元」等模糊大额才算达标，**「数千万」「千万级」不算**）**或** 知名机构领投 **或** AI·硬科技题材 **且** 已是机构轮 |
+| IT桔子 快讯 | 必须是交易/资本动作 **或** 产品·模型发布 **或** 政策·监管 **或** 供应链·合作类；且主体是知名公司或 AI·硬科技公司；**聚合日报/盘点标题与股价盘面评论直接排除** |
+| AIHOT | 接口本身就是编辑精选过的 AI 新闻流，只需剔除「聚合日报/盘点标题」与「股价盘面评论」 |
+
+**同名事件跨来源重复**：同一笔交易既有结构化条目又被快讯报道一遍时，优先保留字段更全的结构化那条；
+结构化那条没有原文 URL（不能收录）时，保留快讯那条作为可发布版本。
+
+**没有原文 URL 的候选直接拦下** —— 正式条目不允许用首页兜底。
+
+### 2.6 历史候选回填（`pipeline.py seed-raw`）
+
+AIHOT 的接口**不能回溯**（只有 24h/7d 窗口），某一天的历史 AIHOT 条目抓不回来；
+IT桔子 也可能因为当天确实没有披露而查不到任何事件（**周日就是这种情况**）。
+这时唯一诚实的来源是 **repo 里的历史归档页**（当天真的发过的条目，带原文链接与当时的摘要）：
+
+```bash
+python3 scripts/pipeline.py seed-raw --date 2026-07-24 --file /tmp/hist.json
+```
+
+`hist.json`：`{"date": "...", "items": [{"source","source_id","title","url","summary","category","score"}]}`。
+
+登记完只是**候选**，仍要过 screen → accept → build 的全套闸门 —— 不绕过闸门，也不编造。
+注意旧归档页里的 `aihot.virxact.com/items/<id>` 链接已 301 到 `aihot.news/items/<id>`，种子文件里要换现行域。
 
 ## 3. 精选规则（人工环节，build.py 干不了）
 
@@ -350,6 +421,8 @@ open index.html                                        # 本地目检（macOS）
   - 不 ack → fired item 永远挂 inbox 显示「1 fired, not acked」→ 看 inbox 的人会误判「job 没跑」
 - 本机时区 11 月起是 **PST (-0800)**；报告 UTC 用 `date -r $(date +%s) -u '+%FT%T%z'`
 - 另有 `#1abcadb5`（美股 pre-market 5 picks，08:30 America/New_York）——**暂停状态**：fire 后**只 ack，不跑任何脚本**，等 owner 明确授权
+- **reminder 的文案应写明「先读 SKILL.md，再执行 §1 的命令」** —— 日常 job 的每一步都以 SKILL.md 为准，
+  不要凭记忆跑旧链路的 `scripts/build.py fetch`（旧 fetch 入口已删除，命令会直接报错退出）
 
 ## 8. 不要做
 
@@ -385,13 +458,24 @@ python3 scripts/pipeline.py replace --from 2026-07-24 --to 2026-07-27 \
 
 ## 10. 历史重做记录
 
-`samples/` 保存了重做样稿（精选输入 JSON + 渲染出的 archive 页面）。最近一次：
+`samples/` 保存了重做样稿（精选输入 JSON + 渲染出的 archive 页面）。**2026-12-05 重做一轮**：
 
-| 日期 | raw 候选 | 精选 | 板块覆盖 |
-|---|---|---|---|
-| 2026-07-24 | 169 | 5 | minority / ipo / frontier / bigtech / ai |
-| 2026-07-25 | 55 | 5 | minority ×2 / frontier / bigtech / ai |
-| 2026-07-26 | 57 | 5 | minority / frontier / ai ×2 / bigtech |
-| 2026-07-27 | 189 | 5 | ipo / bigtech / ai / minority / frontier |
+| 日期 | raw 候选 | 精选 | 板块覆盖 | 说明 |
+|---|---|---|---|---|
+| 2026-07-24 | 129 | 7 | ai×5 / minority / ipo | AIHOT 4 条来自 repo 归档页（`seed-raw`），IT桔子/快讯 3 条按事件日重抓 |
+| 2026-07-25 | 51 | 5 | ai×4 / bigtech | **当天源站零投资事件披露**（周日）→ 一条「融资」都没有，是事实不是漏抓 |
+| 2026-07-26 | 52 | 5 | ai×2 / frontier×2 / minority | |
+| 2026-07-27 | 137 | 6 | ai×2 / minority×2 / ipo / frontier | |
+| 2026-12-04 | 152 | 9 | ai×5 / minority×2 / frontier×2 | 最新日期样稿（两类源都有） |
+| 2026-12-05 | 34 | 5 | bigtech×3 / ai×2 | 最新日期样稿（IT桔子 当天无披露 → AIHOT 单边） |
 
-重做的候选全部来自 IT桔子接口按真实事件日期回溯（单日区间返回 0 条，必须用 ≥2 天窗口再按事件日过滤）。
+**与旧样稿的差别（旧样稿是反样本）**：
+- 旧版每天 20 条 IT桔子 自动条目，url 兜底成 `https://www.itjuzi.com/`（首页）、摘要写成
+  「完成#13」模板、全部 80 分；新版没有一条首页 url，轮次/金额/估值/投资方齐备，每条有 2–3 句 sum + 1–2 句 why，分数按 rubric 拉开。
+- 旧版 7/25–7/27 的 AIHOT 位是 `<![CDATA[AI HOT 日报 …]]>` 聚合标题（一条塞多件事）→ 新闸门直接拒绝；
+  新版换成当天真实的单条事件。
+- 旧版 7/25 那页是 7/24 的内容原样重复（老链路抓「最新 20 条」的必然结果）→ 新版是当天的真实内容。
+- 旧版把 7/27 的「原粒半导体」放在 7/24（日期错配）→ 新版按 API 真实事件日归档。
+
+回归验证见 `tests/run_tests.py` 的 3 组：正样本 6/18、6/24（结构类闸门零错误）/ 反样本 7/24–7/27 旧版
+（每天至少报一处）/ 重做样稿（零错误、分数不全同、sum/why 非空、无 CDATA、无未解析轮次）。
