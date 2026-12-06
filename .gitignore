@@ -7,3 +7,6 @@ __pycache__/
 accounts.db
 .claude/
 dealhot.db
+
+# 生产库备份（切换/回滚用，不要入库）
+*.bak.*
