@@ -216,14 +216,29 @@ raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> 
   └ b461257  dealhot 7/24-7/27 重做（22 条）   ← 必须**先撤**（它在 merge 之后）
 ```
 
+**执行口径必须是「动态枚举 + 逆序全撤」，不能写死提交号** —— 修复本身还会继续产生提交
+（例如本文档这次改动就又落一笔），fire 之前若再有提交也必须排在最前一起撤：
+
 ```bash
-git revert --no-edit b461257          # ① 先撤 merge 之后的提交（否则下一步 merge revert 会冲突）
-git revert --no-edit -m 1 3fdfafc    # ② 再撤 merge（-m 1 = 保留 main 侧父提交）
-git revert --no-edit d31b1ac          # ③ 撤 merge 之前的其他提交（若有）
+ROLLBACK_POINT=$(cat /tmp/dealhot_cutover_rollback_point.txt)   # 62a3b9e
+# ① 先看清要撤哪些（first-parent，按新→旧；merge 提交在列表里，撤时要带 -m 1）
+git rev-list --first-parent "$ROLLBACK_POINT"..HEAD | while read c; do
+  printf '  %s %s\n' "$c" "$(git log -1 --format=%s "$c")"
+done
+# ② 逆序全撤（新→旧；merge 用 -m 1）
+MERGES=$(git rev-list --merges --first-parent "$ROLLBACK_POINT"..HEAD)
+for c in $(git rev-list --first-parent "$ROLLBACK_POINT"..HEAD); do
+  if echo "$MERGES" | grep -qx "$c"; then git revert --no-edit -m 1 "$c"
+  else                                            git revert --no-edit "$c"; fi
+done
 git push origin main
-cp dealhot.db.bak.pre-cutover.20261205-162046 dealhot.db    # ④ 还原生产库
-# ⑤ 把 reminder 文案换回旧链路描述（cutover 期间它被临时改成 CUTOVER-PENDING 安全文案）
+cp dealhot.db.bak.pre-cutover.20261205-162046 dealhot.db    # ③ 还原生产库
+# ④ 把 reminder 文案换回旧链路描述（cutover 期间它被临时改成 CUTOVER-PENDING 安全文案）
 ```
+
+**验证过**：在 `f7e612b` 这个 HEAD 上按上面的动态规则撤完后，`git diff --quiet 62a3b9e` 成立
+（与回滚点**完全一致**，包括这份 ROLLBACK 文档自己的提交也被撤掉）。
+写死三个提交号的写法会漏掉它 —— 那正是 @Detong 2026-12-06 指出的尾项。
 
 | 层 | 动作 |
 |---|---|
