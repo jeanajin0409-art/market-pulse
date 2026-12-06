@@ -113,7 +113,7 @@
   <div class="nav">
     <button class="menu-btn" id="menuBtn" aria-label="打开筛选">☰</button>
     <div class="logo">Deal<span>HOT</span></div>
-    <div class="date">2026年12月5日 · 星期六</div>
+    <div class="date">2026年12月6日 · 星期日</div>
     <a class="nav-link" href="archive/">往期</a>
     <div class="spacer"></div>
     <input class="search" id="q" type="search" placeholder="搜索标题 / 摘要 / 标签…">
@@ -159,7 +159,7 @@
   <main>
     <div class="lead">
       <h1>今日导读</h1>
-      <p>今日新增 3 条。<strong>英伟达错过 10-Q 期限向 SEC 递延申报,承认财务内控</strong>、<strong>黄仁勋闭门作证：英伟达每年评估 50 至 100 家公司,曾</strong>、<strong>彭博：因 AI 智能体逃逸并实施网络攻击,欧盟计划正式调查 </strong> 等。</p>
+      <p>今日新增 3 条。<strong>OpenAI 与 Anthropic 就密码学进展发联合声明</strong>、<strong>Chollet 解读密码学声明：ECC 已被削弱,256 b</strong>、<strong>Perplexity Orchestrator API 上线</strong> 等。</p>
     </div>
     <div class="feed-head">
       <div class="sort-toggle">
@@ -185,6 +185,68 @@
 // cat: minority | ma | ipo | bigtech | ai
 // regions: 中国 美国 亚太 中东 巴西 欧洲 全球
 const ITEMS = [
+// ───────────── OpenAI 官网动态 2026-12-06 新增 ──────────────
+{
+  t:"12月6日 09:00",
+  d:"2026-12-06",
+  src:"OpenAI 官网动态",
+  cat:"ai",
+  regions:["美国"],
+  score:88,
+  title:"OpenAI 与 Anthropic 就密码学进展发联合声明：加速迁移后量子密码，2027 上半年完成",
+  url:"https://openai.com/index/joint-statement-recent-advances-cryptography/",
+  sum:"OpenAI 与 Anthropic 12 月 5 日发布密码学进展联合声明：两家研究人员在测试未发布模型时**各自独立发现**了部分互联网保护密码体系的弱点。两家称这些是「一直存在的数学缺陷」而非新引入的问题，不影响 NIST 后量子标准，也不构成对公众的即时威胁；具体方法与发现时间不予公布，已上报美国政府并就披露时机征询意见。声明称双方已加速自身基础设施迁移，原计划数年的工作提前到 2027 年上半年完成，关键系统更早；并将加固模型发布前的密码学能力测试、增加防止模型协助攻击广泛使用密码体系的防护。",
+  tags:["政策","模型/技术"]
+},
+{
+  t:"12月6日 09:00",
+  d:"2026-12-06",
+  src:"X：Aravind Srinivas (@AravSrinivas)",
+  cat:"ai",
+  regions:["美国"],
+  score:82,
+  title:"Perplexity Orchestrator API 上线 18 天处理 8.59 万亿 token，月运行速率约 15 万亿",
+  url:"https://x.com/AravSrinivas/status/2129350984346526148",
+  sum:"Perplexity CEO Aravind Srinivas 披露 Orchestrator API 上线 18 天以来已服务 8.59 万亿 token、7580 万次请求，当前运行速率约每月 15 万亿 token，单日峰值 622B token，周环比增长约 11%，活跃机构数较上线日增长 6 倍。该 API 通过一个 API key 与统一计费管理 45 个以上前沿与开源模型。",
+  tags:["ARR/商业化","产品"]
+},
+{
+  t:"12月6日 09:00",
+  d:"2026-12-06",
+  src:"X：Arena (@arena)",
+  cat:"ai",
+  regions:["全球"],
+  score:78,
+  title:"Arena：中美开放权重智能体模型的差距从 8 月约 250 分收窄至 12 月的 90 分",
+  url:"https://x.com/arena/status/2129271233082757576",
+  sum:"Arena 数据显示，中国在开放权重智能体模型上对美国的领先优势已从 8 月的约 250 分收窄至今年 12 月的 90 分，差距在四个月内缩小约 64%。",
+  tags:["模型/技术"]
+},
+{
+  t:"12月6日 09:00",
+  d:"2026-12-06",
+  src:"X：Francois Chollet (@fchollet)",
+  cat:"ai",
+  regions:["全球"],
+  score:84,
+  title:"Chollet 解读密码学声明：ECC 已被削弱，256 bit 及以下应视为不安全",
+  url:"https://x.com/fchollet/status/2129285542634570186",
+  sum:"François Chollet 转引 OpenAI 与 Anthropic 的联合声明，称 ECC（椭圆曲线密码）已被破解或削弱，表示 256 bit 及以下强度应视为不安全、用相当有限的算力即可破解，且攻击不仅理论可行而具备现实操作性。需要说明的是，**联合声明原文并未点名 ECC，也没有给出密钥长度门槛**，这一判断来自 Chollet 本人对声明的解读。",
+  tags:["模型/技术","政策"]
+},
+{
+  t:"12月6日 09:00",
+  d:"2026-12-06",
+  src:"X：Sundar Pichai (@sundarpichai)",
+  cat:"bigtech",
+  regions:["美国"],
+  score:80,
+  title:"Sundar Pichai 确认 Google Antigravity 周活达 500 万，并将重置所有人 Gemini 配额",
+  url:"https://x.com/sundarpichai/status/2129340863381942277",
+  sum:"Sundar Pichai 转发消息称 Google Antigravity 增长迅速，周活跃用户达到 500 万，并为所有用户重置 Gemini 配额；他表示自己也会享受这次配额重置。",
+  tags:["产品","ARR/商业化"]
+},
+
 // ───────────── IT之家·人工智能 2026-12-05 新增 ──────────────
 {
   t:"12月5日 09:00",
