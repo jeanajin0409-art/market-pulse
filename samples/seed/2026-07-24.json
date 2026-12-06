@@ -1,0 +1,41 @@
+{
+ "date": "2026-07-24",
+ "items": [
+  {
+   "source": "AIHOT",
+   "source_id": "cmrykywyx026jrolgq06set4j",
+   "title": "Black Forest Labs 发布 FLUX 3 多模态模型，支持单次生成 20 秒视频与原生音频",
+   "url": "https://aihot.news/items/cmrykywyx026jrolgq06set4j",
+   "summary": "Black Forest Labs 以 Early Access 方式推出 FLUX 3 多模态基础模型，采用统一架构联合学习图像、视频和音频。该模型基于 Self-Flow 学习框架扩展，可在单次生成中输出最长 20 秒视频并附带原生音频，支持文生视频、图生视频、多镜头串联等任务。...",
+   "category": "ai",
+   "score": 93
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "cmryn43pu02w1rolg1nm1y8gc",
+   "title": "Runway Media Router 上线：根据场景自动切换 AI 模型，节省 Token 成本",
+   "url": "https://aihot.news/items/cmryn43pu02w1rolg1nm1y8gc",
+   "summary": "Runway 推出 Media Router，可在生成图像、视频、音频时根据质量、速度、成本三项优先级自动切换模型，减少开发者手动调换负担。该工具已上线 Runway Dev 平台，支持调用 Seedance、GPT Image 2、ElevenLabs 等多家模型，按高速生成、高质量、低成本三种场景灵活调度。...",
+   "category": "ai",
+   "score": 93
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "cmrykywyy026prolg1grolzg7",
+   "title": "月之暗面 Kimi K3 模型 AI 智能体知识工作跑分超 GPT-5.6 Sol，仅次于 Claude Fable 5",
+   "url": "https://aihot.news/items/cmrykywyy026prolg1grolzg7",
+   "summary": "月之暗面 Kimi K3 模型在 AA-Briefcase 基准测试中获 1543 分，超过 GPT-5.6 Sol（1501 分），仅次于 Claude Fable 5（1574 分）。该模型拥有 2.8 万亿参数和 100 万 Tokens 上下文窗口，输入费用每百万 Tokens 缓存命中 2 元、未命中 20 元，输出费用 100 元。...",
+   "category": "ai",
+   "score": 93
+  },
+  {
+   "source": "AIHOT",
+   "source_id": "cmrykywyx026irolga90gufnq",
+   "title": "阿里云开源 0.8B 文档解析模型 OvisOCR2，端到端模型首次超越流水线方法登顶 OmniDocBench",
+   "url": "https://aihot.news/items/cmrykywyx026irolga90gufnq",
+   "summary": "阿里云开源发布文档解析模型 OvisOCR2，以 96.58 的综合得分在 OmniDocBench v1.6 上登顶，成为首个超越流水线方法的端到端模型。该模型基于 Qwen3.5-0.8B 后训练得到，采用端到端技术路线，可直接将文档图像输出为 Markdown 格式。项目以 Apache 2.0 许可证开源，兼容 vLLM 等主流推理框架。...",
+   "category": "ai",
+   "score": 93
+  }
+ ]
+}

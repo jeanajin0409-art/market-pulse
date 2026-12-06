@@ -1,0 +1,100 @@
+{
+  "date": "2026-07-25",
+  "note": "task #1 §7 四天重做 · 2026-07-25（反样本 → 正样本）。旧版这一天的 AIHOT 只有一条「AI HOT 日报 · 2026-07-24」聚合标题（CDATA，整条是聚合 RSS），另 20 条 IT桔子全部是从 7/24 重复过来的（源站当天**没有任何投资事件披露**）。新版 5 条全部来自当天真实的快讯/事件流，其中两条改用**官方一手来源**（NVIDIA 官方公告 / Anthropic 官方发布页，见 samples/seed/2026-07-25.json）。**当天没有 IT桔子 投资事件**（2026-07-25 是星期六），所以这一页没有一条「融资」条目 —— 这是事实，不是漏抓。",
+  "items": [
+    {
+      "raw_source": "官方公告",
+      "raw_source_id": "anthropic-opus-5-20260725",
+      "src": "Anthropic 官方发布",
+      "dedupe_key": "Claude Opus 5",
+      "title": "Anthropic 发布 Claude Opus 5：整体接近 Fable 5，价格约一半",
+      "url": "https://www.anthropic.com/news/claude-opus-5",
+      "cat": "ai",
+      "regions": [
+        "美国"
+      ],
+      "score": 90,
+      "sum": "Anthropic 发布 Claude Opus 5，输入每百万 token 5 美元、输出 25 美元，与 Opus 4.8 持平，Fable 5 为输入 10 美元、输出 50 美元。官方口径是整体「接近」Fable 5、价格约一半：CursorBench Max 下 Opus 5 得 70.0%、Fable 5 得 70.5%，Opus 5 每任务成本 8.23 美元对 Fable 5 的 17.32 美元且 token 用量少 40%；在 Extra High 档位上 Opus 5 全面超过 Fable 5，每任务约省 4 美元。",
+      "why": "旗舰模型第一次把「接近最强 + 价格减半」写进同一句话：整体跑分仍差 0.5 分，但每任务成本不到一半、高难档位反超 —— 从这一代开始，决定企业选型的更可能是推理成本曲线，而不是峰值能力。",
+      "tags": [
+        "模型/技术",
+        "产品"
+      ]
+    },
+    {
+      "raw_source": "官方公告",
+      "raw_source_id": "nvidia-sk-20260724",
+      "src": "NVIDIA 官方公告",
+      "dedupe_key": "英伟达 SK 2吉瓦",
+      "title": "NVIDIA 与 SK 集团宣布 5000 亿美元以上 AI 基建与内存合作，SKT 拟建 2 吉瓦 AI 工厂",
+      "url": "https://investor.nvidia.com/news/press-release-details/2026/SK-Group-and-NVIDIA-Expand-Strategic-Partnership-Across-AI-Factories-and-Next-Generation-Memory/default.aspx",
+      "cat": "ai",
+      "regions": [
+        "亚太",
+        "美国"
+      ],
+      "score": 86,
+      "sum": "NVIDIA 与 SK 集团在 AI 峰会宣布 AI 基建与内存全面合作，价值 5000 亿美元以上，通过意向书（letters of intent）落地：SK 电讯计划建设 2 吉瓦级 NVIDIA Vera Rubin DSX AI 工厂（首座计划 2027 年上线），部署含 DSX 平台、Vera Rubin 加速计算与 SK 海力士 HBM4，双方还将联合开发下一代内存（含 HBM）。SK 集团会长崔泰源称希望借 SK 海力士的内存与 SK 电讯的基础设施，让韩国成为驱动 AI 创新的全球枢纽；黄仁勋称韩国具备成为全球 AI 强国的全部要素。",
+      "why": "5000 亿美元以上 + 2 吉瓦 + HBM4，是目前公开的最大单一 AI 基建合作；但双方是以**意向书**形式签署，落地节奏仍取决于后续正式协议与融资 —— 报道里「据称」的措辞与官方公告的确定性并不是一回事。",
+      "tags": [
+        "CAPEX"
+      ]
+    },
+    {
+      "raw_source": "IT桔子",
+      "raw_source_id": "",
+      "src": "鞭牛士",
+      "dedupe_key": "携程 反垄断",
+      "title": "市场监管总局对携程罚没 51.79 亿元，高于美团、低于阿里",
+      "url": "https://www.bianews.com/news/details?id=242312",
+      "cat": "bigtech",
+      "regions": [
+        "中国"
+      ],
+      "score": 80,
+      "sum": "市场监管总局 7 月 25 日对携程「滥用市场支配地位实施垄断行为」作出行政处罚，罚没合计 51.79 亿元，其中罚款 35.21 亿元、没收违法所得 16.58 亿元、退还商家储备金 1.22 亿元。此前 2021 年 4 月阿里因网络零售「二选一」被罚 182.28 亿元，2021 年 10 月美团外卖「二选一」被罚 34.42 亿元。",
+      "why": "平台经济反垄断的抓手从「二选一」转向滥用市场支配地位，携程这一笔落在 51.79 亿、介于阿里与美团之间；对平台型公司的合规定价是一次可量化的提醒。",
+      "tags": [
+        "政策"
+      ]
+    },
+    {
+      "raw_source": "IT桔子",
+      "raw_source_id": "",
+      "src": "华尔街见闻",
+      "dedupe_key": "英特尔 蓝思科技 玻璃基板",
+      "title": "英特尔与蓝思科技合作，探索基于玻璃基板的先进封装方案",
+      "url": "https://wallstreetcn.com/articles/3777903",
+      "cat": "ai",
+      "regions": [
+        "中国",
+        "美国"
+      ],
+      "score": 78,
+      "sum": "英特尔与蓝思科技宣布战略合作，共同探索基于玻璃基板的先进半导体封装方案，目标是提升未来计算平台的性能、互连密度与功耗效率，以满足 AI、数据中心及专用计算需求。英特尔 CEO 陈立武称先进封装正成为半导体创新的关键驱动力；蓝思科技董事长周群飞称公司拥有玻璃材料、高精度激光加工及规模制造能力。双方未披露具体量产时间表与技术参数。",
+      "why": "玻璃基板是先进封装下一段竞争的关键材料，英特尔把产线能力与蓝思的玻璃工艺绑在一起，说明封装的瓶颈正从设备转到材料与工艺。",
+      "tags": [
+        "模型/技术"
+      ]
+    },
+    {
+      "raw_source": "IT桔子",
+      "raw_source_id": "",
+      "src": "鞭牛士",
+      "dedupe_key": "三星 博通 MOU",
+      "title": "三星电子与博通签署谅解备忘录：至 2030 年合作规模高达 2000 亿美元",
+      "url": "https://www.bianews.com/news/details?id=242304",
+      "cat": "ai",
+      "regions": [
+        "亚太",
+        "美国"
+      ],
+      "score": 84,
+      "sum": "三星电子宣布与博通签署谅解备忘录，合作涵盖至 2030 年价值高达 2000 亿美元的存储芯片、代工服务与先进封装业务；双方将以三星的 HBM 技术开发博通下一代 AI 加速器，三星表示将提供「亚 2 纳米」代工工艺与先进封装解决方案。公告由财联社于 7 月 25 日发布。",
+      "why": "一份 MOU 把「博通出设计、三星出制造与 HBM」这条定制 AI 芯片链子的规模直接写成了数字（2000 亿美元 / 至 2030 年），并把 HBM 与亚 2 纳米代工一起锁进协议 —— 这是这一页最值得盯的供应链重排，而不是一条「据报道」。",
+      "tags": [
+        "CAPEX"
+      ]
+    }
+  ]
+}

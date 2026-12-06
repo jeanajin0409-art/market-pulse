@@ -1,0 +1,852 @@
+{
+ "negative": {
+  "2026-07-24": [
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "蓝凌星通完成数千万元A 轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，蓝凌星通完成A。属\"先进制造 > 通信制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "优加健康获得数千万人民币B+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，优加健康完成被收购。属\"金融 > 保险\"。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "破壳机器人获得近亿美元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，破壳机器人完成A。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "协鑫光电完成D1轮超亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，协鑫光电完成B+。属\"先进制造 > 新能源\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关（**对你持仓 GEV 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "韩国汽车厂商KG Mobility 获得奇瑞汽车 7500 万美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，KG Mobility完成种子。属\"汽车交通 > 汽车制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "研诣科技获得A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，研诣科技完成A。属\"先进制造 > 传感设备\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "求之科技完成1亿美元天使+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，求之科技完成天使。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "幺正量子完成数亿元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，幺正量子完成A。属\"前沿科技 > 量子技术\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "亿维特完成数亿元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，亿维特完成B++。属\"先进制造 > 无人机\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "奇点逃逸完成千万级种子轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，奇点逃逸完成Pre-A+。属\"人工智能 > AI通用应用\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "安达生物获得A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，安达生物完成B++。属\"医疗健康 > 生物技术\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "创始医疗新三板挂牌上市",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，创始医疗完成#18。属\"医疗健康 > 医疗器械\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "主动科技获得3.3亿人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，主动科技完成天使。属\"前沿科技 > 脑科学\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "方石机器人完成数千万元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，方石机器人完成B++。属\"机器人 > 特种机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "聚仁新材今日上市 发行价格4.48元/股",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，聚仁新材完成E。属\"传统制造 > 化工产业\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "西湖心辰完成B+轮数亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，西湖心辰完成被收购。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "犀粟智能获得天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，犀粟智能完成天使。属\"汽车交通 > 汽车后服务\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "物科超导获得数千万人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，物科超导完成天使。属\"先进制造 > 新材料\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "OpenAI获得350亿美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，OpenAI完成种子。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "国信数算获得天使轮投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-24 IT桔披露，国信数算完成天使。属\"企业服务 > 综合企业服务\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-24",
+    "src": "aihot",
+    "cat": "ai",
+    "title": "AI HOT 日报 · 2026-07-24 — Cactus 发布 Gemma 4 E2B Hybrid：可在设备端为每个回答输出置信度分数，低分时自动路由至更大模型",
+    "url": "https://aihot.virxact.com/daily/2026-07-24",
+    "sum": "<p>Cactus 发布 Gemma 4 E2B Hybrid：可在设备端为每个回答输出置信度分数，低分时自动路由至更大模型 — 点击查看完整日报</p>",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）（**对你持仓 GOOGL 相关**）",
+    "score": 78
+   }
+  ],
+  "2026-07-25": [
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "蓝凌星通完成数千万元A 轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，蓝凌星通完成A。属\"先进制造 > 通信制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "优加健康获得数千万人民币B+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，优加健康完成被收购。属\"金融 > 保险\"。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "破壳机器人获得近亿美元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，破壳机器人完成A。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "协鑫光电完成D1轮超亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，协鑫光电完成B+。属\"先进制造 > 新能源\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关（**对你持仓 GEV 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "韩国汽车厂商KG Mobility 获得奇瑞汽车 7500 万美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，KG Mobility完成种子。属\"汽车交通 > 汽车制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "研诣科技获得A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，研诣科技完成A。属\"先进制造 > 传感设备\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "求之科技完成1亿美元天使+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，求之科技完成天使。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "幺正量子完成数亿元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，幺正量子完成A。属\"前沿科技 > 量子技术\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "亿维特完成数亿元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，亿维特完成B++。属\"先进制造 > 无人机\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "奇点逃逸完成千万级种子轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，奇点逃逸完成Pre-A+。属\"人工智能 > AI通用应用\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "安达生物获得A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，安达生物完成B++。属\"医疗健康 > 生物技术\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "创始医疗新三板挂牌上市",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，创始医疗完成#18。属\"医疗健康 > 医疗器械\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "主动科技获得3.3亿人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，主动科技完成天使。属\"前沿科技 > 脑科学\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "方石机器人完成数千万元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，方石机器人完成B++。属\"机器人 > 特种机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "聚仁新材今日上市 发行价格4.48元/股",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，聚仁新材完成E。属\"传统制造 > 化工产业\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "西湖心辰完成B+轮数亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，西湖心辰完成被收购。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "犀粟智能获得天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，犀粟智能完成天使。属\"汽车交通 > 汽车后服务\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "物科超导获得数千万人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，物科超导完成天使。属\"先进制造 > 新材料\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "OpenAI获得350亿美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，OpenAI完成种子。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "国信数算获得天使轮投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-25 IT桔披露，国信数算完成天使。属\"企业服务 > 综合企业服务\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-25",
+    "src": "aihot",
+    "cat": "ai",
+    "title": "AI HOT 日报 · 2026-07-25 — Anthropic 发布 Claude Opus 5",
+    "url": "https://aihot.virxact.com/daily/2026-07-25",
+    "sum": "<p>Anthropic 发布 Claude Opus 5 — 点击查看完整日报</p>",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 78
+   }
+  ],
+  "2026-07-26": [
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "蓝凌星通完成数千万元A 轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，蓝凌星通完成A。属\"先进制造 > 通信制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "优加健康获得数千万人民币B+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，优加健康完成被收购。属\"金融 > 保险\"。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "破壳机器人获得近亿美元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，破壳机器人完成A。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "协鑫光电完成D1轮超亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，协鑫光电完成B+。属\"先进制造 > 新能源\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关（**对你持仓 GEV 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "韩国汽车厂商KG Mobility 获得奇瑞汽车 7500 万美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，KG Mobility完成种子。属\"汽车交通 > 汽车制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "研诣科技获得A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，研诣科技完成A。属\"先进制造 > 传感设备\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "求之科技完成1亿美元天使+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，求之科技完成天使。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "幺正量子完成数亿元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，幺正量子完成A。属\"前沿科技 > 量子技术\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "亿维特完成数亿元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，亿维特完成B++。属\"先进制造 > 无人机\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "奇点逃逸完成千万级种子轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，奇点逃逸完成Pre-A+。属\"人工智能 > AI通用应用\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "安达生物获得A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，安达生物完成B++。属\"医疗健康 > 生物技术\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "创始医疗新三板挂牌上市",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，创始医疗完成#18。属\"医疗健康 > 医疗器械\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "主动科技获得3.3亿人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，主动科技完成天使。属\"前沿科技 > 脑科学\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "方石机器人完成数千万元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，方石机器人完成B++。属\"机器人 > 特种机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "聚仁新材今日上市 发行价格4.48元/股",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，聚仁新材完成E。属\"传统制造 > 化工产业\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "西湖心辰完成B+轮数亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，西湖心辰完成被收购。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "犀粟智能获得天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，犀粟智能完成天使。属\"汽车交通 > 汽车后服务\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "物科超导获得数千万人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，物科超导完成天使。属\"先进制造 > 新材料\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "OpenAI获得350亿美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，OpenAI完成种子。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "国信数算获得天使轮投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-26 IT桔披露，国信数算完成天使。属\"企业服务 > 综合企业服务\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-26",
+    "src": "aihot",
+    "cat": "ai",
+    "title": "AI HOT 日报 · 2026-07-26 — 新报告揭示OpenAI在Hugging Face自主黑客事件中失控的严重程度",
+    "url": "https://aihot.virxact.com/daily/2026-07-26",
+    "sum": "<p>新报告揭示OpenAI在Hugging Face自主黑客事件中失控的严重程度 — 点击查看完整日报</p>",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 78
+   }
+  ],
+  "2026-07-27": [
+   {
+    "date": "2026-07-27",
+    "src": "aihot",
+    "cat": "ai",
+    "title": "AI HOT 日报 · 2026-07-27 — xAI 发布 Grok CLI 并支持 /tutorial 命令",
+    "url": "https://aihot.virxact.com/daily/2026-07-27",
+    "sum": "xAI 发布 Grok CLI 并支持 /tutorial 命令 — 点击查看完整日报",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 78
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "元育生物正式完成1亿元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，元育生物完成B++。属\"医疗健康 > 生物技术\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "蓝凌星通完成数千万元A 轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，蓝凌星通完成A。属\"先进制造 > 通信制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "minority",
+    "title": "优加健康获得数千万人民币B+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，优加健康完成被收购。属\"金融 > 保险\"。",
+    "why": "策略性投资信号：可能预示 GEV/451.HK 等同行业 M&A 方向",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "破壳机器人获得近亿美元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，破壳机器人完成A。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "协鑫光电完成D1轮超亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，协鑫光电完成B+。属\"先进制造 > 新能源\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关（**对你持仓 GEV 相关**）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "韩国汽车厂商KG Mobility 获得奇瑞汽车 7500 万美元战略投资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，KG Mobility完成种子。属\"汽车交通 > 汽车制造\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "研诣科技获得A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，研诣科技完成A。属\"先进制造 > 传感设备\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "求之科技完成1亿美元天使+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，求之科技完成天使。属\"机器人 > 服务机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "幺正量子完成数亿元A轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，幺正量子完成A。属\"前沿科技 > 量子技术\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "亿维特完成数亿元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，亿维特完成B++。属\"先进制造 > 无人机\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "奇点逃逸完成千万级种子轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，奇点逃逸完成Pre-A+。属\"人工智能 > AI通用应用\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "安达生物获得A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，安达生物完成B++。属\"医疗健康 > 生物技术\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "创始医疗新三板挂牌上市",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，创始医疗完成#18。属\"医疗健康 > 医疗器械\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "主动科技获得3.3亿人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，主动科技完成天使。属\"前沿科技 > 脑科学\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "方石机器人完成数千万元A+轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，方石机器人完成B++。属\"机器人 > 特种机器人\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "bigtech",
+    "title": "聚仁新材今日上市 发行价格4.48元/股",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，聚仁新材完成E。属\"传统制造 > 化工产业\"。",
+    "why": "对 GOOGL 直接相关（大模型/AI 训练芯片），也利好 QCOM/TXN（AI 边缘）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "西湖心辰完成B+轮数亿元融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，西湖心辰完成被收购。属\"人工智能 > AIGC\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "ai",
+    "title": "昉擎科技完成A1轮融资，估值突破百亿",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，昉擎科技完成A。属\"人工智能 > AI基础层\"。",
+    "why": "对 GOOGL/MRVL 直接相关（AI 训练算力），也利好 QCOM（推理芯片）",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "犀粟智能获得天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，犀粟智能完成天使。属\"汽车交通 > 汽车后服务\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   },
+   {
+    "date": "2026-07-27",
+    "src": "IT桔子",
+    "cat": "frontier",
+    "title": "物科超导获得数千万人民币天使轮融资",
+    "url": "https://www.itjuzi.com/",
+    "sum": "2026-07-27 IT桔披露，物科超导完成天使。属\"先进制造 > 新材料\"。",
+    "why": "对 GEV/451.HK 相关（前沿 AI 芯片/算力），或与 VST 端侧 AI 有关",
+    "score": 80
+   }
+  ]
+ }
+}
