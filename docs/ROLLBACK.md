@@ -159,6 +159,12 @@ python3 scripts/build.py post --date $D > /tmp/post.txt   # 看看 post 文本�
 
 A 的含义：**这次切换就完成一次真实的端到端验证**，reminder 指向的是一条已经跑通过的链路。
 
+⚠️ **候选不足就不算 A 方案成功**（2026-12-06 @Detong 强调）：12/07 早上到 08:10 时，
+当天候选可能还没攒够（`screen` 幸存只有个位数甚至 0 条）。这种情况下：
+**不得凑数**（不得把旧数据或边缘候选塞进去）、**不得把「少候选/空候选」当成 A 方案成功**、
+**不得切常态 reminder 文案** —— 保持 CUTOVER-PENDING，改到一个**候选已攒够的明确时点**
+再手工完成 A 方案。reminder 在这段期间保持 CUTOVER-PENDING 安全文案（禁止旧 8 步）。
+
 **B —— 本次只验证归档，主页留在旧版，下一次 fire 是首次生产验证**
 
 - §3.2 的四天重做 + `archive-only` 重建照做，但**不跑**当天的正常 build，主页继续是旧版；
@@ -197,12 +203,34 @@ raft reminder update --id 4d2c06ea-7f01-47b6-9465-3f6f58c05f84 --revision <rev> 
 
 ### 3.4 回滚
 
+⚠️ **代码回滚必须撤掉「回滚点之后的全部 main 提交」，不只是 merge commit 那个**
+（2026-12-06 @Detong 指出）：merge 之后还会再落「四天历史页重建」这类提交
+（本次是 `b461257`），只 revert merge 会把新格式的历史页留在仓库里、与还原后的 DB 对不上。
+
+**本次 cutover 的历史与逆序回滚序列**（已在临时分支上实跑：撤完后与回滚点 `62a3b9e` **完全一致**）：
+
+```
+62a3b9e（回滚点 = 12/06 日常发布）
+  └ d31b1ac  chore: 生产库备份文件不进版本库
+  └ 3fdfafc  merge: dealhot 新链路            ← 用 -m 1 撤
+  └ b461257  dealhot 7/24-7/27 重做（22 条）   ← 必须**先撤**（它在 merge 之后）
+```
+
+```bash
+git revert --no-edit b461257          # ① 先撤 merge 之后的提交（否则下一步 merge revert 会冲突）
+git revert --no-edit -m 1 3fdfafc    # ② 再撤 merge（-m 1 = 保留 main 侧父提交）
+git revert --no-edit d31b1ac          # ③ 撤 merge 之前的其他提交（若有）
+git push origin main
+cp dealhot.db.bak.pre-cutover.20261205-162046 dealhot.db    # ④ 还原生产库
+# ⑤ 把 reminder 文案换回旧链路描述（cutover 期间它被临时改成 CUTOVER-PENDING 安全文案）
+```
+
 | 层 | 动作 |
 |---|---|
-| 页面 | `git revert <commit> && git push origin main` |
+| 页面 | `git revert <commit> && git push origin main`（**每个**回滚点之后的提交都要撤） |
 | 数据 | 用 `dealhot.db.bak.*` 还原，再重新 build |
-| 代码 | `git revert -m 1 <merge commit> && git push origin main`，再按 §1 回滚 schema |
-| 提醒 | reminder 本身不切（仍是同一条 `#4d2c06ea`），只是执行步骤变了；出问题时按老步骤跑 |
+| 代码 | 逆序 revert 回滚点之后的全部 main 提交（含 merge：`git revert -m 1 <merge commit>`），push 后再按 §1 回滚 schema |
+| 提醒 | 回滚后把 `#4d2c06ea` 的文案换回**旧链路**描述；出问题时按老步骤跑 |
 
 ### 3.5 旧日期为什么不能直接重建（不是 bug）
 
