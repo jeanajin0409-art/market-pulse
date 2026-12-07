@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-07",
+  "note": "新链路首日（cutover A 方案）：IT桔子 源站连续三天零披露（最新仍是 12-04 18:27），所以今天没有「融资」类条目 —— 如实少发，不拿旧数据凑。AIHOT 24h 窗口 30 条全落在北京时间 12/07，硬筛通过 30 → 精选 5 条，覆盖 模型技术 / 政策 / 产品 / 资本信号 / 大厂动态。",
+  "items": [
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "jmowiyf2rqu85l4fqop9kl5vx",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "中国电信 Xing4.1",
+      "title": "中国电信发布昇腾超节点训练的千亿参数 MoE 开源模型 Xing4.1-Preview",
+      "url": "https://www.ithome.com/1/037/804.htm",
+      "cat": "ai",
+      "regions": ["中国"],
+      "score": 88,
+      "sum": "中国电信 12 月 4 日发布星辰大模型新成员 Xing4.1-Preview，基于华为昇腾 A3 超节点训练并已开源。模型总参数 285B、推理激活 17B，原生支持 1M 上下文，采用 MoE+MLA+DSA 技术路线，45 层宽浅结构使训练吞吐提升约 10%，智能体与代码场景 Token 数量分别减少 16% 和 23%，端到端吞吐效率提升 15%–30%。",
+      "why": "总参 285B、激活 17B 的宽浅 MoE 跑在昇腾超节点上并开源，是国产算力第一次在头部模型厂商的自研主力模型上给出可核对的效率账 —— 关键不是参数，是同样激活量下少花 16%–23% 的 token。",
+      "tags": ["模型/技术", "产品"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "grgwbls2gm409v4vnzh5el8g9",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "NSA 限制 AI 密码学研究",
+      "title": "路透：NSA 拟大范围限制 AI 密码学研究，谷歌、OpenAI 与 Anthropic 已暂停相关研究",
+      "url": "https://www.ithome.com/1/037/798.htm",
+      "cat": "ai",
+      "regions": ["美国", "全球"],
+      "score": 84,
+      "sum": "据路透社 12 月 6 日报道，美国国家安全局（NSA）拟对 AI 企业的密码学研究推出大范围限制，包括要求从业者持安全许可、限制商用 AI 搜寻加密漏洞、重大发现先交 NSA 审阅。谷歌、OpenAI 与 Anthropic 已暂停相关研究，报道同时呈现了企业与专家对这套管控可行性的质疑。",
+      "why": "昨天两家实验室刚就密码学弱点发联合声明，今天监管就从「披露」走向「准入」：研究要不要先拿许可、发现要不要先交审阅，直接决定这套弱点的修复节奏由谁主导。",
+      "tags": ["政策"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "yqwv27g194r72bbtcsnfeq8ka",
+      "src": "TechCrunch：AI",
+      "dedupe_key": "Anything 关停",
+      "title": "vibe-coding 创业公司 Anything 关停 AI 应用构建器，一年前估值曾达 1 亿美元",
+      "url": "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
+      "cat": "minority",
+      "regions": ["美国"],
+      "score": 82,
+      "sum": "旧金山 vibe-coding 创业公司 Anything 宣布关停其 AI 应用构建器。该公司去年以 1 亿美元估值融资 1100 万美元；平台将于 2026 年 12 月 11 日禁用应用编辑器、2027 年 1 月 4 日停止托管，用户可在 2027 年 3 月 4 日前导出代码和数据库，官方建议迁移到 Replit。",
+      "why": "一年从 1 亿美元估值到关停、还给出迁移到竞品的路线 —— 这是 AI 编程工具赛道最贵的一次退场提示：vibe-coding 的付费意愿撑不起 IDE 级产品该有的留存。",
+      "tags": ["投融资"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "su00h26351svooiivtlr5tgoq",
+      "src": "Ado Kukic",
+      "dedupe_key": "Claude computer use 简化接入",
+      "title": "Claude computer use 简化接入：tools 数组写一行即可，无需 beta header",
+      "url": "https://x.com/adocomplete/status/2129702102318629257",
+      "cat": "ai",
+      "regions": ["美国"],
+      "score": 78,
+      "sum": "Anthropic 开发者关系员工 Ado Kukic 在 Advent of Claude 2026 第 6 天介绍 Claude 平台的 computer use 用法：接入现在只需在 tools 数组里写一行，不再需要 beta header。Claude 可执行 17 个桌面操作（如 click、type、screenshot），且每轮可发送多个操作，使原本没有 API 的旧软件也能被脚本化。",
+      "why": "去掉 beta header 意味着从「预览能力」变成「默认能力」，而 17 个桌面操作 + 每轮多操作，直接把「让智能体操作没有 API 的老软件」这件事的接入成本压到一行声明。",
+      "tags": ["产品", "模型/技术"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "up6x80rtgfnmom1fzuv503q39",
+      "src": "The Verge：AI",
+      "dedupe_key": "Apple 智能体 App Store",
+      "title": "Bloomberg：Apple 或为 AI 智能体在 App Store 中开辟专区并与应用打包",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
+      "cat": "bigtech",
+      "regions": ["美国"],
+      "score": 76,
+      "sum": "彭博社 Mark Gurman 称 Apple 可能在 App Store 中为 AI 智能体开辟专区，甚至把 AI 智能体与应用打包，让 Siri 接入第三方服务。Gurman 将这一思路称为「legacy approach to software」，并以 HomeView 为例批评其仍沿用 iOS、tvOS 与 CarPlay 混合的应用网格界面，而非围绕 AI 智能体构建。",
+      "why": "如果智能体变成 App Store 的一等公民，分发与结算的规则就要重写 —— Apple 真正的动作从来不是做一个模型，而是决定谁能在谁的商店里收钱。",
+      "tags": ["产品"]
+    }
+  ]
+}
