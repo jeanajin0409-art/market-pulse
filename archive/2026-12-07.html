@@ -209,7 +209,7 @@ const ITEMS = [
   title:"中国电信发布昇腾超节点训练的千亿参数 MoE 开源模型 Xing4.1-Preview",
   url:"https://www.ithome.com/1/037/804.htm",
   sum:"中国电信 12 月 4 日发布星辰大模型新成员 Xing4.1-Preview，基于华为昇腾 A3 超节点训练并已开源。模型总参数 285B、推理激活 17B，原生支持 1M 上下文，采用 MoE+MLA+DSA 技术路线，45 层宽浅结构使训练吞吐提升约 10%，智能体与代码场景 Token 数量分别减少 16% 和 23%，端到端吞吐效率提升 15%–30%。",
-  why:"总参 285B、激活 17B 的宽浅 MoE 跑在昇腾超节点上并开源，是国产算力第一次在头部模型厂商的自研主力模型上给出可核对的效率账 —— 关键不是参数，是同样激活量下少花 16%–23% 的 token。",
+  why:"总参 285B、推理激活 17B 的宽浅 MoE 跑在昇腾超节点上并开源，给出了一组可核对的效率账（训练吞吐 +10%、智能体与代码场景 token −16%/−23%）。但要提醒口径：吞吐与 token 数是**效率**指标，不等于有效产出 —— 还要看利用率、任务质量与单位成本。",
   tags:["模型/技术","产品"]
 },
 {
@@ -234,8 +234,8 @@ const ITEMS = [
   score:82,
   title:"vibe-coding 创业公司 Anything 关停 AI 应用构建器，一年前估值曾达 1 亿美元",
   url:"https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
-  sum:"旧金山 vibe-coding 创业公司 Anything 宣布关停其 AI 应用构建器。该公司去年以 1 亿美元估值融资 1100 万美元；平台将于 2026 年 12 月 11 日禁用应用编辑器、2027 年 1 月 4 日停止托管，用户可在 2027 年 3 月 4 日前导出代码和数据库，官方建议迁移到 Replit。",
-  why:"一年从 1 亿美元估值到关停、还给出迁移到竞品的路线 —— 这是 AI 编程工具赛道最贵的一次退场提示：vibe-coding 的付费意愿撑不起 IDE 级产品该有的留存。",
+  sum:"旧金山 vibe-coding 创业公司 Anything 宣布关停其 AI 应用构建器。该公司去年 9 月以 1 亿美元估值融资 1100 万美元（Footwork、Uncork、Bessemer Venture Partners、M13 投资），曾称上线前两周做到 200 万美元月收入；平台将于 2026 年 12 月 11 日禁用应用编辑器、2027 年 1 月 4 日停止托管，用户可在 2027 年 3 月 4 日前导出代码和数据库，官方建议迁移到 Replit；其 Skydive 智能体平台也一并关停。",
+  why:"报道明确写了**关闭原因未披露**，所以能确认的只有价格信号：一年前 1 亿美元估值、1100 万美元融资，到关停并让用户迁往 Replit；同期 Rocket 也关停，而 Replit 与 Emergent 转向广告变现 —— vibe-coding 这一段正在收敛。",
   tags:["投融资"]
 },
 {
