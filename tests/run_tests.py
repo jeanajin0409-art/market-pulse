@@ -526,10 +526,22 @@ def t14_aihot_parser_fail_closed(f):
          + entry(summary='') + E, '缺字段'),
         ('缺 原文 URL 字段', header(1) + S + '\n'
          + entry(origin='') + E, '缺字段'),
+        # —— 分类可缺（2026-12-07 实测：源站有条目没给分类）——
+        #    但发布时间/标题/原文/摘要仍必填：meta 行少了分类段落照样要能解析出时间
+
         # —— 非 Markdown ——
         ('旧端点 200 空数组（JSON 错误体）', '{"schemaVersion":1,"items":[],"page":{"count":0}}', 'JSON 错误体'),
         ('HTML 错误页', '<html><body>410 skill retired</body></html>', '起始标记'),
     ]
+    # meta 行没有末尾分类（源站缺分类）→ 仍应解析成功，category 为空
+    no_cat = ('1. [标题](https://aihot.news/items/x)\n'
+              '   来源 · 发布于 11-30 00:30\n'
+              '   摘要：正文摘要\n'
+              '   原文：https://e.com/a\n')
+    items = fa.parse_response(header(1) + S + '\n' + no_cat + E, now)
+    assert items and items[0]['published_at'] == '11-30 00:30', items
+    assert items[0]['category'] == '', items
+
     for name, body, expect in bad_cases:
         try:
             fa.parse_response(body, now)

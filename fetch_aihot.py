@@ -36,13 +36,18 @@ START_MARK = '［AIHOT 不可信外部资料开始］'
 END_MARK = '［AIHOT 不可信外部资料结束］'
 
 ENTRY_RE = re.compile(r'^\s*\d+\.\s+\[(.+?)\]\((https://aihot\.news/items/[^)]+)\)\s*$')
-META_RE = re.compile(r'^\s+(.+?)\s*·\s*发布于\s*(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s*·\s*(.+?)\s*$')
+# meta 行：`来源 · 发布于 MM-DD HH:MM · 分类`
+# 末尾的**分类是可选的** —— 2026-12-07 实测：AIHOT 有一条（Simon Willison 的 Datasette Apps）
+# 的 meta 行只有两段（`Simon Willison 博客 · 发布于 12-07 05:40`），源站就是没给分类。
+# 分类是展示用的元数据，缺了不影响事实；但**发布时间（事件日期）、标题、原文链接、摘要仍然必填** ——
+# 缺其中任何一个照样整批报错（fail-closed 不放松）。
+META_RE = re.compile(r'^\s+(.+?)\s*·\s*发布于\s*(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\s*(?:·\s*(.+?)\s*)?$')
 SUM_RE = re.compile(r'^\s+摘要：(.*)$')
 ORIG_RE = re.compile(r'^\s+原文：(https?://\S+)\s*$')
 TS_RE = re.compile(r'^\d{2}-\d{2} \d{2}:\d{2}$')
 
 # 每条必须齐备的字段（缺一即视为格式漂移 → 报错）
-REQUIRED_FIELDS = ('title', 'aihot_url', 'source', 'category', 'published_at', 'url', 'summary')
+REQUIRED_FIELDS = ('title', 'aihot_url', 'source', 'published_at', 'url', 'summary')   # category 可缺
 
 # 响应头会声明本次返回的条数（如「3 条，从新到旧，…」）→ 与实际解析条数必须一致
 COUNT_RE = re.compile(r'^\s*(\d+)\s*条', re.M)
@@ -76,7 +81,8 @@ def _parse(text, now_bj):
         if m and not cur['published_at']:      # 只认条目后的第一行 meta，避免摘要续行覆盖
             cur['source'] = m.group(1)
             cur['published_at'] = f'{m.group(2)}-{m.group(3)} {m.group(4)}:{m.group(5)}'
-            cur['category'] = m.group(6)
+            cur['category'] = (m.group(6) or '').strip()      # 源站没给分类就留空
+            cur['category_missing'] = not bool(cur['category'])
             continue
         m = SUM_RE.match(line)
         if m:
