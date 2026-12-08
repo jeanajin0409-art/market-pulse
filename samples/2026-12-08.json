@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-08",
+  "note": "新链路日常发布（第 2 期）。IT桔子 源站当天尚无事件披露（最近一次披露是 12/07 18:29，事件日 12/07），因此今天没有「融资」类条目 —— 如实少发，不凑数；IT桔子 已恢复披露，12/07 的 21 条事件另行回填。AIHOT 24h 双 mode → 32 条候选落在北京时间 12/08，硬筛通过 32 → 精选 5 条，覆盖 研究方法 / 资本信号 / 政策 / 产品与价格 / 大厂动态。",
+  "items": [
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "yvjdosiqv4kcbli4j6tid8pgz",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "Anthropic 编程智能体 RCT",
+      "title": "Anthropic 随机对照试验：AI 编程智能体推动新研究启动，但未提升论文产出",
+      "url": "https://www.ithome.com/1/038/324.htm",
+      "cat": "ai",
+      "regions": ["美国"],
+      "score": 86,
+      "sum": "Anthropic 于当地时间 12 月 7 日公布一项随机对照试验结果，研究编程智能体能否加速社会科学研究。3 月启动的实验纳入 1208 名美加定量社会科学研究人员，排除 248 名已有使用者后，从 960 人中随机抽取 400 人提供两个月 Claude Max 账户使用 Claude Code，560 人为对照组。结论是编程智能体推动了新研究启动，但没有提升论文产出。",
+      "why": "少见的大样本随机对照证据：给研究者两个月的智能体额度，**开始做研究的人变多了，产出的论文没有变多** —— 「用量涨、产出不涨」第一次有了带对照组的量化证据。注意它测的是社会科学定量研究场景，不能直接外推到写代码或企业落地。",
+      "tags": ["模型/技术"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "p1blef96qmms8jtu05ewxz0zo",
+      "src": "X：Rohan Paul (@rohanpaul_ai)",
+      "dedupe_key": "CoreWeave 股票出售",
+      "title": "CoreWeave 以每股 60 美元向 Jane Street 出售 30 亿美元股票，合计融资超 95 亿美元",
+      "url": "https://x.com/rohanpaul_ai/status/2130052650112782680",
+      "cat": "minority",
+      "regions": ["美国"],
+      "score": 84,
+      "sum": "CoreWeave 以每股 $60 向交易公司 Jane Street 出售 $3B 股票，较上周五价格高 25%，但远低于其 4 月支付的 $109。连同以 GPU 作抵押的 $4.3B 贷款和来自新客户超 $1.5B 的预付款，新增资本合计超 $9.5B。",
+      "why": "同一类资产两个月内从 109 美元掉到 60 美元，再靠 GPU 抵押贷款和客户预付款把账凑到 95 亿 —— 这套资金结构越来越像项目融资而不是股权融资，是 AI 基建资本成本的一个可核对信号（只反映融资结构，不反映经营与毛利）。",
+      "tags": ["投融资", "CAPEX"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "jdmus6hzopkw1pieu1xmo2yqh",
+      "src": "X：Rohan Paul (@rohanpaul_ai)",
+      "dedupe_key": "加州 Assure Act",
+      "title": "WSJ：加州 Assure Act 拟向 OpenAI、Anthropic 等公司派驻州审计员",
+      "url": "https://x.com/rohanpaul_ai/status/2130045971539374316",
+      "cat": "ai",
+      "regions": ["美国"],
+      "score": 82,
+      "sum": "WSJ 报道，加州一项新法案将向 OpenAI、Anthropic 等大型 AI 开发商派驻州指定的审计员。该 Assure Act 由众议员 Rebecca Bauer-Kahan 提出，授权州官员紧急暂停模型训练、使用或发布，审计员至少每 90 天并在重大发布前报告安全实践。",
+      "why": "监管工具从「出事后通报」变成「派员常驻 + 可紧急叫停训练与发布」—— 州一级开始直接干预模型运营节奏，对大模型公司的合规成本是新增变量。",
+      "tags": ["政策"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "cuwgxu2rj9hrlt13319kuwztz",
+      "src": "公众号：昆仑万维",
+      "dedupe_key": "HappyWan 视频生成",
+      "title": "昆仑万维与阿里联合独家首发 HappyWan 视频生成模型，价格低至 0.03 元/秒",
+      "url": "https://mp.weixin.qq.com/s/PP6sL7h0MRlsjgLiOvwEIw",
+      "cat": "ai",
+      "regions": ["中国"],
+      "score": 80,
+      "sum": "昆仑万维 SkyProduction 天工工作台宣布与阿里联合独家首发接入旗舰视频生成模型 HappyWan，并与千问办公联动。模型支持单次最长 45 秒生成、文生/图生/参考生视频、最多 70 项多模态参考、局部编辑与视频延长，首发价格低至 0.03 元/秒。",
+      "why": "视频生成的价格锚落到「按秒可算」：0.03 元/秒意味着一条 45 秒片子不到 1.4 元。价格压到这个量级能不能撑起按调用量计费的生意，要看真实留存与复购，不能只看首发定价。",
+      "tags": ["产品", "ARR/商业化"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "p80dl3jiwtc4c7zv9lpujnakn",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "英伟达 NeurIPS 2026",
+      "title": "英伟达在 NeurIPS 2026 参与 150+ 项成果发布，Nemotron-Cascade 获最佳论文奖",
+      "url": "https://www.ithome.com/1/038/313.htm",
+      "cat": "bigtech",
+      "regions": ["美国"],
+      "score": 78,
+      "sum": "英伟达在 12 月 7~12 日悉尼 NeurIPS 2026 上集中发布多项开放模型与研究工具，参与超过 150 篇论文、演讲和研讨会，覆盖智能体、机器人、自动驾驶和气候模拟，Nemotron-Cascade 获最佳论文奖。",
+      "why": "一次会议里 150+ 项成果的批量发布，说明头部厂商正在把「研究产出」做成常态发布节奏；这些开放模型最终能不能被采用，仍要看下游的验证、成本与交付。",
+      "tags": ["模型/技术", "产品"]
+    }
+  ]
+}
