@@ -159,7 +159,7 @@
   <main>
     <div class="lead">
       <h1>今日导读</h1>
-      <p>今日新增 3 条。<strong>Anthropic 随机对照试验：AI 编程智能体推动新研究</strong>、<strong>CoreWeave 以每股 60 美元向 Jane Stre</strong>、<strong>WSJ：加州 Assure Act 拟向 OpenAI、An</strong> 等。</p>
+      <p>今日新增 3 条。<strong>Anthropic 随机对照试验：AI 编程智能体推动新研究</strong>、<strong>莫界科技相继完成 A 轮、B 轮融资,总金额达 10 亿元</strong>、<strong>CoreWeave 以每股 60 美元向 Jane Stre</strong> 等。</p>
     </div>
     <div class="feed-head">
       <div class="sort-toggle">
@@ -185,7 +185,7 @@
 // cat: minority | ma | ipo | bigtech | ai
 // regions: 中国 美国 亚太 中东 巴西 欧洲 全球
 const ITEMS = [
-// ───────────── IT之家·人工智能 2026-12-08 新增 ──────────────
+// ───────────── IT桔子 2026-12-08 新增 ──────────────
 {
   t:"12月8日",
   d:"2026-12-08",
@@ -211,6 +211,71 @@ const ITEMS = [
   sum:"英伟达在 12 月 7~12 日悉尼 NeurIPS 2026 上集中发布多项开放模型与研究工具，参与超过 150 篇论文、演讲和研讨会，覆盖智能体、机器人、自动驾驶和气候模拟，Nemotron-Cascade 获最佳论文奖。",
   why:"一次会议里 150+ 项成果的批量发布，说明头部厂商正在把「研究产出」做成常态发布节奏；这些开放模型最终能不能被采用，仍要看下游的验证、成本与交付。",
   tags:["模型/技术","产品"]
+},
+{
+  t:"12月8日",
+  d:"2026-12-08",
+  src:"IT桔子",
+  cat:"minority",
+  regions:["美国","中东"],
+  score:80,
+  title:"Georgiamune 获 9500 万美元 B 轮融资，强生与穆巴达拉同场",
+  url:"https://mp.weixin.qq.com/s?__biz=MzkyOTM0NDI2Ng==&mid=2247487505&idx=4&sn=94a8ab4f2643aa5093ea1214dfcca0cb&poc_token=HH6AF2ujmHzyROAcF-Rteyt8BJ83H0Yyy8hbpc5f",
+  sum:"临床阶段生物技术研发商 Georgiamune 获得 9500 万美元 B 轮融资，投资方包括强生（Johnson & Johnson）、穆巴达拉投资（Mubadala Investment Company）、General Catalyst Partners、Catalio Capital Management 与 Alexandria Venture Investments。公司围绕 T 细胞激活与免疫稳态开发 first-in-class 免疫调节剂，临床期资产包括双功能抗体 GIM-122（II 期）、口服 Treg 抑制剂 GIM-531（II 期）与口服 Treg 激活剂 GIM-407（I 期完成、推进 II 期）。",
+  why:"9500 万美元 B 轮里同时站着强生、穆巴达拉与两家美国 VC —— 药企战略方 + 中东主权基金 + 一线 VC 同场，在这个方向上不多见。",
+  tags:["投融资"]
+},
+{
+  t:"12月8日",
+  d:"2026-12-08",
+  src:"IT桔子",
+  cat:"minority",
+  regions:["美国","欧洲"],
+  score:82,
+  title:"Viktor 获 1 亿美元 B 轮融资，估值约 20 亿美元，DST Global 领投",
+  url:"https://c.m.163.com/news/a/LDK1760005561FZU.html",
+  sum:"AI 职场协作服务商 Viktor 获得 1 亿美元 B 轮融资，估值约 20 亿美元，DST Global 领投，Leonis Capital、Accel Partners、Balderton Capital、Quantum Light 等跟投。公司把一个共享智能体原生嵌入 Slack、Microsoft Teams、Discord 与邮件，承担报表汇总、工单分流、发票对账、广告投放、内部应用搭建与代码提交等事务，涉及花钱、对外发消息等不可逆动作时会主动请求人工审批。",
+  why:"1 亿美元 B 轮、估值约 20 亿，投的是「把智能体当同事派活」这一层；有意思的是它把花钱、对外发消息这类不可逆动作设成需人工审批 —— 等于把 agent 治理写进产品本身，而不是事后策略。",
+  tags:["投融资","ARR/商业化"]
+},
+{
+  t:"12月8日",
+  d:"2026-12-08",
+  src:"IT桔子",
+  cat:"ipo",
+  regions:["中国"],
+  score:84,
+  title:"猎奇智能登陆深交所创业板，发行价 97.53 元/股、市盈率 31.3 倍",
+  url:"https://www.cnstock.com/commonDetail/839726",
+  sum:"高端智能装备制造商猎奇智能今日在深交所创业板上市，证券代码 301661，发行价 97.53 元/股，发行市盈率 31.3 倍，募资约 13.41 亿元。公司覆盖光通信、功率半导体、微波射频及激光雷达领域，产品包括高速固晶贴片设备、高精度共晶贴片设备、芯片老化封测设备与高精度耦合封装设备。",
+  why:"半导体后道与光通信封装设备 IPO，31.3 倍发行市盈率给这类「卡点装备」定了公开市场的估值锚。",
+  tags:["投融资"]
+},
+{
+  t:"12月8日",
+  d:"2026-12-08",
+  src:"IT桔子",
+  cat:"ai",
+  regions:["中国"],
+  score:86,
+  title:"莫界科技相继完成 A 轮、B 轮融资，总金额达 10 亿元",
+  url:"https://mp.weixin.qq.com/s/MtqZa3tbuFQTIn1wGaM8Jg",
+  sum:"XR 技术开发商莫界科技相继完成 A 轮、B 轮融资，总金额达 10 亿元。最新一轮投资方为芜湖、南京国资平台、联想创投等；A 轮有联想创投、毅达资本、德同资本、招银国际、长石资本等一线创投，以及芜湖、珠海等国资产业平台。公司专注增强现实整机设计，并提供光引擎与光波导的 AR 光显示系统。",
+  why:"AR 光显示最卡的是光引擎与光波导，莫界把这两件自研；一线 VC 与地方国资平台同场，说明国产 AR 整机与光显示核心件正在被当成一条产业链来投。",
+  tags:["投融资","模型/技术"]
+},
+{
+  t:"12月8日",
+  d:"2026-12-08",
+  src:"IT桔子",
+  cat:"frontier",
+  regions:["中国"],
+  score:78,
+  title:"雷鸟创新完成数亿元 C 轮融资，长飞基金、联通创新、TCL 超额追投",
+  url:"https://mp.weixin.qq.com/s/todNoxZ3ZtRhI1ayQo-pbQ",
+  sum:"消费级 AR 企业雷鸟创新宣布完成数亿元 C 轮融资，由德礼高（DE RIGO）、广发信德、香江智景等机构共同投资，长飞基金、联通创新、金雨茂物、燕创资本、野草创投、鼎兴量子、英诺天使、容亿投资、TCL 等既有股东超额追投，估值约 90 亿元，义柏任独家财务顾问。",
+  why:"长飞（光纤）、联通（运营商）、TCL（产业方）三家一起追投 —— 消费级 AR 的瓶颈已从「能不能做出来」转向「光纤供给与运营商渠道能不能跟上」。",
+  tags:["投融资"]
 },
 {
   t:"12月8日",
