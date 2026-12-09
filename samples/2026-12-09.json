@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-09",
+  "note": "新链路日常发布（第 3 期）。IT桔子 源站当天尚无事件披露（披露节奏是当天 11:00–18:30），所以今天没有「融资」类条目；12/08 的事件会在次日回填。AIHOT 24h 双 mode → 39 条候选落在北京时间 12/09，硬筛通过 39 → 精选 5 条，覆盖 并购 / 大厂产品 / 智能体能力实证 / 监管传导 / 成本口径。",
+  "items": [
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "pllm60rhzgigzm67h5vx90y5w",
+      "src": "TechCrunch：AI",
+      "dedupe_key": "Tesla SpaceX 合并破裂",
+      "title": "Tesla 与 SpaceX 合并谈判破裂：收购溢价谈不拢，全股票交易最多稀释 50%",
+      "url": "https://techcrunch.com/2026/12/08/elon-musks-tesla-spacex-mega-merger-was-never-going-to-add-up/",
+      "cat": "ma",
+      "regions": ["美国"],
+      "score": 86,
+      "sum": "TechCrunch 分析称 Tesla 与 SpaceX 的合并谈判因无法就收购溢价达成一致而告吹：分析机构预期 SpaceX 需支付约 15% 至 20% 溢价，而 Tesla 股价在合并消息后一度涨至 424 美元，RBC 认为合理价格约 480 美元每股；全股票交易还会稀释 SpaceX 股东最多 50% 的持股价值。",
+      "why": "溢价与稀释本身就是超大额换股并购能不能谈成的核心变量：15%–20% 的溢价预期、每股 480 美元的合理价、50% 的潜在稀释，这三条是两边股东各自算不过来的那笔账。",
+      "tags": ["投融资"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "nbuyvavyg8x2a9zyew6z1g8vq",
+      "src": "X：Rohan Paul (@rohanpaul_ai)",
+      "dedupe_key": "HandsOffBench",
+      "title": "美团联合北大等发布 HandsOffBench：最强智能体仅完成 31.5% 日常项目子任务",
+      "url": "https://x.com/rohanpaul_ai/status/2130445660847796325",
+      "cat": "ai",
+      "regions": ["中国"],
+      "score": 84,
+      "sum": "美团、北京大学等多机构论文提出 HandsOffBench，在含 70 个 web 应用和 194 项服务的模拟世界中测试 32 个日常项目，发现最强智能体 Claude-Opus-5.5 仅完整完成 31.5% 子任务，在 Claude Code 内为 38.5%，且没有智能体能端到端完成整个项目。",
+      "why": "在接近真实的日常工作环境里（70 个 web 应用、194 项服务），最强的那款只完成三成子任务 —— 与前一天 Anthropic 那份 RCT（用量涨、论文产出不涨）指向同一件事：智能体的能力提升与端到端可用性之间仍有明显落差。",
+      "tags": ["模型/技术"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "ktj4l099jwti0ofax9frpjou6",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "Nano Banana 3",
+      "title": "谷歌发布 Nano Banana 3 图像模型：图层分离、透明背景与可编辑 SVG 文本输出",
+      "url": "https://www.ithome.com/1/038/949.htm",
+      "cat": "bigtech",
+      "regions": ["美国"],
+      "score": 82,
+      "sum": "谷歌于当地时间 12 月 8 日发布新一代图像模型 Nano Banana 3，主打分层编辑与更细粒度的创作控制。模型可将平面图像拆分为背景、对象、文本等独立图层并自动补全遮挡区域，支持十六进制色号着色、透明背景导出、可编辑 SVG 文本输出，并改进多轮一致性、主体一致性与文本渲染，原生支持 1K、2K 输出并可放大至 4K、8K。同日进入 Google Search、Flow、Pics 以及 fal、Krea 等第三方平台，并登顶 Higgsfield 图像榜（与 Seedream 5.5 并列第一）。",
+      "why": "「图层分离 + 可编辑 SVG 文本」把生成图像从成品变成可继续编辑的中间件 —— 一旦输出带图层，图像就进了设计工具的流水线而不只是素材库；同日铺进 Search 与第三方平台，分发面比模型能力本身更值得盯。",
+      "tags": ["产品", "模型/技术"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "eb8av0yxw9lbpsddp92lty4yv",
+      "src": "IT之家·人工智能",
+      "dedupe_key": "Anthropic 加密研究护栏",
+      "title": "Anthropic 禁止用 Claude 研究通用加密标准漏洞，覆盖 NVDP 安全专家",
+      "url": "https://www.ithome.com/1/038/955.htm",
+      "cat": "ai",
+      "regions": ["美国"],
+      "score": 80,
+      "sum": "Anthropic 宣布禁止所有用户使用 Claude 研究广泛使用的加密标准中的漏洞，新护栏已在 Mythos 5.2、Opus 5.5 和 Fable 5.2 模型中生效，覆盖网络验证计划（NVDP）中的安全专家。",
+      "why": "12/07 是 NSA 拟限制 AI 密码学研究、12/08 是加州 Assure Act 要派驻审计员，今天轮到厂商自己收紧产品护栏 —— 监管压力已经传导到模型的能力边界上，而且先落在最需要这类能力的研究者身上。",
+      "tags": ["政策", "模型/技术"]
+    },
+    {
+      "raw_source": "AIHOT",
+      "raw_source_id": "cwf72hyplnzxg3b1dkxjnt95m",
+      "src": "公众号：MiniMax",
+      "dedupe_key": "MiniMax Code",
+      "title": "MiniMax 发布并开源 MiniMax Code：盲测得分与 Claude Code 无显著差异，单任务 Token 降 57.1%",
+      "url": "https://mp.weixin.qq.com/s/0L9RHlKzCfA6CMpDa7LLLw",
+      "cat": "ai",
+      "regions": ["中国"],
+      "score": 78,
+      "sum": "MiniMax 发布 Agent 产品 MiniMax Code，在覆盖软件工程、终端、浏览器与桌面操作、深度检索的 230 个综合任务上盲测 8 款主流 Harness，得分 57.59% 与最高分 Claude Code（58.18%）统计无显著差异，单任务 Token 减少 57.1%，加权成本降低 55.1%。",
+      "why": "同等得分下 token 省一半 —— 但这是**厂商自己**的盲测口径：得分接近不等于任务质量等价，token 成本口径也不等于客户实付（在按调用量计费的模式下，用得更多反而更贵）。",
+      "tags": ["ARR/商业化", "模型/技术"]
+    }
+  ]
+}
